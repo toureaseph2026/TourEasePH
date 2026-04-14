@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Book a Package — TourEase PH</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/main.css"/>
+  <link rel="stylesheet" href="css/components.css"/>
+  <link rel="stylesheet" href="css/booking.css"/>
+</head>
+<body style="background:var(--off-white,#F8FBFF)">
+
+  <!-- ===== NAVBAR ===== -->
+  <nav class="navbar">
+    <a href="index.html" class="logo"><img src="logo.jpeg" alt="TourEase PH" class="logo-img"><span class="logo-text">TourEase <em>PH</em></span></a>
+    <ul class="nav-links">
+      <li><a href="packages.html">Packages</a></li>
+      <li><a href="hotels.html">Hotels</a></li>
+      <li><a href="activities.html">Activities</a></li>
+      <li><a href="airfare.html">Airfare</a></li>
+    </ul>
+    <a href="booking.html" class="btn btn-primary">Book Now</a>
+      <button class="nav-menu-btn" id="menuBtn" aria-label="Menu">
+      <span></span><span></span><span></span>
+    </button>
+  </nav>
+  <nav class="nav-mobile" id="navMobile">
+    <a href="packages.html">Packages</a>
+    <a href="hotels.html">Hotels</a>
+    <a href="activities.html">Activities</a>
+    <a href="airfare.html">Airfare Guide</a>
+    <a href="nightlife.html">Nightlife</a>
+    <a href="booking.html" class="btn btn-primary">Book Now</a>
+  </nav>
+
+  <!-- ===== BOOKING HERO ===== -->
+  <section class="booking-hero-new">
+    <div class="booking-hero-bg"></div>
+    <div class="booking-hero-overlay"></div>
+    <div class="booking-hero-inner">
+      <div class="booking-hero-left">
+        <span class="booking-hero-tag">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="13" height="13"><path d="M12 22s-8-4.5-8-11.8A8 8 0 0 1 12 2a8 8 0 0 1 8 8.2c0 7.3-8 11.8-8 11.8z"/><circle cx="12" cy="10" r="3"/></svg>
+          Book Your Philippine Adventure
+        </span>
+        <h1 class="booking-hero-title">
+          One Step Away<br/>From <em>Paradise</em>
+        </h1>
+        <p class="booking-hero-sub">
+          Fill in your details and we'll handle everything else — transfers, hotels, tours and more.
+        </p>
+        <div class="booking-hero-trust">
+          <div class="bht-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="15" height="15"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            Secure &amp; Trusted
+          </div>
+          <div class="bht-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="15" height="15"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 13a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 3.6 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+            Direct Owner Support
+          </div>
+          <div class="bht-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="15" height="15"><polyline points="20 6 9 17 4 12"/></svg>
+            500+ Happy Travelers
+          </div>
+        </div>
+      </div>
+      <div class="booking-hero-right">
+        <div class="booking-hero-badge-card">
+          <img src="logo.jpeg" alt="TourEase PH" class="bhb-logo"/>
+          <div>
+            <div class="bhb-name">TourEase PH</div>
+            <div class="bhb-sub">Official Tour Facilitator</div>
+          </div>
+          <div class="bhb-rating">⭐ 5.0</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== BOOKING LAYOUT ===== -->
+  <div class="booking-layout">
+
+    <!-- LEFT: Form -->
+    <div class="booking-form-wrap">
+
+      <!-- Step Indicator -->
+      <div class="step-indicator">
+        <div class="step active" id="step1Dot">
+          <span class="step-num">1</span>
+          <span class="step-label">Your Details</span>
+        </div>
+        <div class="step-line"></div>
+        <div class="step" id="step2Dot">
+          <span class="step-num">2</span>
+          <span class="step-label">Trip Info</span>
+        </div>
+        <div class="step-line"></div>
+        <div class="step" id="step3Dot">
+          <span class="step-num">3</span>
+          <span class="step-label">Payment</span>
+        </div>
+      </div>
+
+      <form id="bookingForm" novalidate>
+
+        <!-- ── STEP 1: Customer Info ── -->
+        <div class="form-step" id="formStep1">
+          <div class="form-section-title">👤 Your Details</div>
+
+          <div class="form-group">
+            <label for="fullName">Full Name <span class="req">*</span></label>
+            <input type="text" id="fullName" name="name"
+              placeholder="e.g. Maria Santos"
+              autocomplete="name" required minlength="3"/>
+            <span class="field-error" id="nameError"></span>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="email">Email Address <span class="req">*</span></label>
+              <input type="email" id="email" name="email"
+                placeholder="you@email.com"
+                autocomplete="email" required/>
+              <span class="field-error" id="emailError"></span>
+            </div>
+            <div class="form-group">
+              <label for="contact">Contact Number <span class="req">*</span></label>
+              <input type="text" id="contact" name="contact"
+                placeholder="09XXXXXXXXX"
+                maxlength="11" required/>
+              <span class="field-error" id="contactError"></span>
+            </div>
+          </div>
+
+          <div class="form-nav">
+            <div></div>
+            <button type="button" class="btn btn-primary" onclick="goToStep(2)">
+              Next: Trip Info →
+            </button>
+          </div>
+        </div>
+
+        <!-- ── STEP 2: Trip Info ── -->
+        <div class="form-step hidden" id="formStep2">
+          <div class="form-section-title">🗺️ Trip Info</div>
+
+          <div class="form-group">
+            <label for="packageSelect">Package <span class="req">*</span></label>
+            <select id="packageSelect" name="package" required>
+              <option value="">— Select a package —</option>
+            </select>
+            <span class="field-error" id="packageError"></span>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="tierSelect">Pricing Tier <span class="req">*</span></label>
+              <select id="tierSelect" name="tier" required>
+                <option value="">— Select tier —</option>
+              </select>
+              <span class="field-error" id="tierError"></span>
+            </div>
+            <div class="form-group">
+              <label for="pax">Number of Pax <span class="req">*</span></label>
+              <input type="number" id="pax" name="pax"
+                placeholder="e.g. 4" min="1" max="50" required/>
+              <span class="field-error" id="paxError"></span>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="travelDate">Travel Date <span class="req">*</span></label>
+            <input type="date" id="travelDate" name="date" required/>
+            <span class="field-hint">Please select a future date.</span>
+            <span class="field-error" id="dateError"></span>
+          </div>
+
+          <div class="form-group">
+            <label for="specialRequests">Special Requests <span class="optional">(optional)</span></label>
+            <textarea id="specialRequests" name="specialRequests"
+              rows="3"
+              placeholder="Honeymoon setup, dietary restrictions, room preferences..."></textarea>
+          </div>
+
+          <!-- Flights Needed Toggle -->
+          <div class="flights-toggle-wrap">
+            <div class="flights-toggle-header" onclick="toggleFlights()">
+              <div class="flights-toggle-left">
+                <span class="flights-icon">✈️</span>
+                <div>
+                  <div class="flights-label">Flights Needed?</div>
+                  <div class="flights-sub">We can source the best fares for you</div>
+                </div>
+              </div>
+              <div class="toggle-switch" id="flightToggleSw" role="switch" aria-checked="false">
+                <div class="toggle-knob"></div>
+              </div>
+            </div>
+            <div class="flights-detail hidden" id="flightsDetail">
+              <div class="form-row" style="margin-top:14px">
+                <div class="form-group">
+                  <label>Departure City</label>
+                  <select id="departureCity">
+                    <option value="MNL">Manila (MNL)</option>
+                    <option value="CEB">Cebu (CEB)</option>
+                    <option value="DVO">Davao (DVO)</option>
+                    <option value="CRK">Clark (CRK)</option>
+                    <option value="Other">Other</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label>Preferred Airline</label>
+                  <select id="prefAirline">
+                    <option value="any">Any (Best Price)</option>
+                    <option value="5J">Cebu Pacific (5J)</option>
+                    <option value="Z2">AirAsia (Z2)</option>
+                    <option value="PR">Philippine Airlines (PR)</option>
+                  </select>
+                </div>
+              </div>
+              <div class="flights-note">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                Flight sourcing is a separate service. We'll send you the best available fare via Messenger within 2 hours of booking confirmation.
+              </div>
+            </div>
+          </div>
+
+          <div class="form-nav">
+            <button type="button" class="btn btn-outline-dark" onclick="goToStep(1)">
+              ← Back
+            </button>
+            <button type="button" class="btn btn-primary" onclick="goToStep(3)">
+              Next: Payment →
+            </button>
+          </div>
+        </div>
+
+        <!-- ── STEP 3: Payment ── -->
+        <div class="form-step hidden" id="formStep3">
+          <div class="form-section-title">💳 Payment Method</div>
+
+          <div class="payment-options">
+
+            <label class="payment-option selected" id="payGcash">
+              <input type="radio" name="payment" value="GCash" checked/>
+              <div class="payment-icon">📱</div>
+              <div class="payment-info">
+                <strong>GCash</strong>
+                <span>Send to 0956-367-0965</span>
+              </div>
+              <span class="payment-check">✓</span>
+            </label>
+
+            <label class="payment-option" id="payBank">
+              <input type="radio" name="payment" value="Bank Transfer"/>
+              <div class="payment-icon">🏦</div>
+              <div class="payment-info">
+                <strong>Bank Transfer (BDO)</strong>
+                <span>Account details sent after booking</span>
+              </div>
+              <span class="payment-check">✓</span>
+            </label>
+
+            <label class="payment-option" id="payLater">
+              <input type="radio" name="payment" value="Pay Later"/>
+              <div class="payment-icon">🕐</div>
+              <div class="payment-info">
+                <strong>Pay Later</strong>
+                <span>We'll contact you to arrange payment</span>
+              </div>
+              <span class="payment-check">✓</span>
+            </label>
+
+          </div>
+
+          <div class="payment-note" id="paymentNote">
+            <strong>📌 Payment Note:</strong> A 50% downpayment is required to confirm your booking.
+            Full payment is due 7 days before your travel date.
+          </div>
+
+          <!-- Terms -->
+          <div class="form-group terms-group">
+            <label class="checkbox-label">
+              <input type="checkbox" id="agreeTerms" required/>
+              <span>I agree to the <a href="#" class="terms-link">booking terms</a> and understand the refund policy.</span>
+            </label>
+            <span class="field-error" id="termsError"></span>
+          </div>
+
+          <div class="form-nav">
+            <button type="button" class="btn btn-outline-dark" onclick="goToStep(2)">
+              ← Back
+            </button>
+            <button type="submit" class="btn btn-primary btn-lg" id="submitBtn">
+              Confirm Booking 🎉
+            </button>
+          </div>
+
+        </div>
+
+      </form>
+
+      <!-- Submitting Overlay -->
+      <div class="submitting-overlay hidden" id="submittingOverlay">
+        <div class="submitting-spinner"></div>
+        <p>Submitting your booking...</p>
+      </div>
+
+    </div>
+
+    <!-- RIGHT: Order Summary -->
+    <aside class="booking-summary" id="bookingSummary">
+      <div class="summary-card">
+        <div class="summary-header">
+          <h3>📋 Booking Summary</h3>
+        </div>
+
+        <div class="summary-img-wrap">
+          <img id="summaryImg" src="" alt="" onerror="this.parentElement.style.display='none'"/>
+          <div class="summary-img-placeholder" id="summaryPlaceholder">🏝️</div>
+        </div>
+
+        <div class="summary-body">
+          <div class="summary-pkg-title" id="summaryTitle">Select a package</div>
+          <div class="summary-location" id="summaryLocation"></div>
+
+          <div class="summary-details" id="summaryDetails">
+            <div class="summary-row"><span>Tier</span><strong id="sumTier">—</strong></div>
+            <div class="summary-row"><span>Pax</span><strong id="sumPax">—</strong></div>
+            <div class="summary-row"><span>Travel Date</span><strong id="sumDate">—</strong></div>
+            <div class="summary-row"><span>Payment</span><strong id="sumPayment">GCash</strong></div>
+          </div>
+
+          <div class="summary-divider"></div>
+
+          <div class="summary-total">
+            <span>Estimated Total</span>
+            <strong id="summaryTotal">₱0</strong>
+          </div>
+          <p class="summary-disclaimer">
+            * Final price confirmed after we review your booking. Downpayment is 50%.
+          </p>
+        </div>
+      </div>
+
+      <!-- Trust badges -->
+      <div class="trust-badges">
+        <div class="trust-badge">🔒 Secure Booking</div>
+        <div class="trust-badge">📞 Direct Support</div>
+        <div class="trust-badge">✅ Verified Operator</div>
+      </div>
+    </aside>
+
+  </div>
+
+  <!-- ===== FOOTER ===== -->
+  <footer class="footer">
+    <div class="footer-brand">
+      <span class="logo"><img src="logo.jpeg" alt="TourEase PH" class="logo-img"><span class="logo-text">TourEase <em>PH</em></span></span>
+      <p>Your trusted Philippine travel facilitator</p>
+    </div>
+    <div class="footer-links">
+      <a href="packages.html">Packages</a>
+      <a href="hotels.html">Hotels</a>
+      <a href="activities.html">Island Hopping</a>
+      <a href="airfare.html">Airfare Guide</a>
+    </div>
+    <div class="footer-contact">
+      <a class="footer-contact-item" href="tel:+639563670965">
+        <span class="fci-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 13a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 3.6 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+        </span>
+        <span>0956-367-0965</span>
+      </a>
+      <a class="footer-contact-item" href="tel:+639491454491">
+        <span class="fci-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 13a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 3.6 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+        </span>
+        <span>0949-145-4491</span>
+      </a>
+      <a class="footer-contact-item" href="https://www.facebook.com/share/1HHsdyg5XU/" target="_blank" rel="noopener">
+        <span class="fci-icon fci-facebook">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>
+        </span>
+        <span>TourEase PH Facebook</span>
+      </a>
+      <a class="footer-contact-item" href="https://m.me/TourEasePH" target="_blank" rel="noopener">
+        <span class="fci-icon fci-gcash">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+        </span>
+        <span>GCash · BDO Transfer</span>
+      </a>
+    </div>
+    <div class="footer-bottom">
+      <div class="footer-bottom-inner">
+        <p>© 2025 TourEase PH · All rights reserved.</p>
+        <a href="https://www.facebook.com/share/1HHsdyg5XU/" target="_blank" class="fb-page-btn" rel="noopener">
+          <svg viewBox="0 0 24 24" fill="currentColor" width="16" height="16"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>
+          Follow on Facebook
+        </a>
+        <a href="login.html" style="color:inherit;opacity:0.4;font-size:0.78em;">Admin</a>
+      </div>
+    </div>
+  </footer>
+
+  <script type="module" src="firebase/config.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/booking.js"></script>
+  <script src="js/animations.js"></script>
+</body>
+</html>

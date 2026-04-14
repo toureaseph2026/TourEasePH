@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Dashboard — TourEase Admin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/main.css"/>
+  <link rel="stylesheet" href="css/admin.css"/>
+</head>
+<body class="admin-body">
+  <nav class="admin-nav" id="adminNav"></nav>
+  <div class="admin-layout">
+    <div class="admin-page-header">
+      <div>
+        <h1>Dashboard</h1>
+        <p id="dashGreeting">Loading...</p>
+      </div>
+      <a href="bookings.html" class="btn btn-primary">View All Bookings</a>
+    </div>
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-icon-wrap stat-icon-wrap--blue">📋</div>
+        <div class="stat-body">
+          <div class="stat-value" id="statTotal">—</div>
+          <div class="stat-label">Total Bookings</div>
+        </div>
+      </div>
+      <div class="stat-card stat-card--green">
+        <div class="stat-icon-wrap stat-icon-wrap--green">✅</div>
+        <div class="stat-body">
+          <div class="stat-value" id="statConfirmed">—</div>
+          <div class="stat-label">Confirmed</div>
+        </div>
+      </div>
+      <div class="stat-card stat-card--yellow">
+        <div class="stat-icon-wrap stat-icon-wrap--yellow">⏳</div>
+        <div class="stat-body">
+          <div class="stat-value" id="statPending">—</div>
+          <div class="stat-label">Pending</div>
+        </div>
+      </div>
+      <div class="stat-card stat-card--coral">
+        <div class="stat-icon-wrap stat-icon-wrap--coral">💰</div>
+        <div class="stat-body">
+          <div class="stat-value" id="statRevenue">—</div>
+          <div class="stat-label">Total Revenue</div>
+          <div class="stat-sub" id="statRevenueSub"></div>
+        </div>
+      </div>
+    </div>
+    <div class="admin-card">
+      <div class="admin-card-header">
+        <h2>Recent Bookings</h2>
+        <a href="bookings.html" class="link-more">View all →</a>
+      </div>
+      <div class="table-wrap">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>Ref #</th><th>Customer</th><th>Package</th>
+              <th>Pax</th><th>Travel Date</th><th>Total</th><th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="recentTableBody">
+            <tr><td colspan="7" class="table-loading">Loading...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="quick-links">
+      <a href="manage-packages.html" class="quick-link-card">
+        <span class="ql-icon">📦</span>
+        <strong>Manage Packages</strong>
+        <span>Add or edit tour packages</span>
+      </a>
+      <a href="manage-pricing.html" class="quick-link-card">
+        <span class="ql-icon">💰</span>
+        <strong>Update Pricing</strong>
+        <span>Change tier prices</span>
+      </a>
+      <a href="bookings.html" class="quick-link-card">
+        <span class="ql-icon">📋</span>
+        <strong>All Bookings</strong>
+        <span>View and manage bookings</span>
+      </a>
+      <a href="airfare-tracker.html" class="quick-link-card">
+        <span class="ql-icon">✈️</span>
+        <strong>Airfare Tracker</strong>
+        <span>Live fares &amp; quick routes</span>
+      </a>
+      <a href="tourease-calculator.html" class="quick-link-card">
+        <span class="ql-icon">🧮</span>
+        <strong>Quote Calculator</strong>
+        <span>Flight · Hotel · Package</span>
+      </a>
+      <a href="quote-builder.html" class="quick-link-card">
+        <span class="ql-icon">🖼️</span>
+        <strong>Quote Builder</strong>
+        <span>Tracker + Image generator</span>
+      </a>
+      <a href="index.html" target="_blank" class="quick-link-card">
+        <span class="ql-icon">🌐</span>
+        <strong>View Website</strong>
+        <span>See the live customer site</span>
+      </a>
+    </div>
+  </div>
+  <script type="module">
+    import { db } from "./firebase/config.js";
+    import { collection, getDocs } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+    import "./js/admin-shell.js";
+
+    const hr = new Date().getHours();
+    document.getElementById("dashGreeting").textContent =
+      hr < 12 ? "Good morning! Here's your overview." :
+      hr < 18 ? "Good afternoon! Here's your overview." :
+                "Good evening! Here's your overview.";
+
+    async function loadDashboard() {
+      const snap = await getDocs(collection(db, "bookings"));
+      const all  = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+
+      const pending   = all.filter(b => b.status === "Pending").length;
+      const confirmed = all.filter(b => ["Confirmed","Paid"].includes(b.status)).length;
+      const revenue   = all.filter(b => b.status !== "Cancelled")
+                           .reduce((sum, b) => sum + (b.totalPrice || 0), 0);
+      const collected = all.filter(b => ["Paid","Completed"].includes(b.status))
+                           .reduce((sum, b) => sum + (b.totalPrice || 0), 0);
+
+      document.getElementById("statTotal").textContent     = all.length;
+      document.getElementById("statPending").textContent   = pending;
+      document.getElementById("statConfirmed").textContent = confirmed;
+      document.getElementById("statRevenue").textContent   = "₱" + revenue.toLocaleString();
+      if (collected > 0)
+        document.getElementById("statRevenueSub").textContent = "₱" + collected.toLocaleString() + " collected";
+
+      const recent = [...all]
+        .sort((a,b) => (b.createdAt?.seconds||0)-(a.createdAt?.seconds||0))
+        .slice(0,8);
+
+      const tbody = document.getElementById("recentTableBody");
+      if (!recent.length) {
+        tbody.innerHTML = `<tr><td colspan="7" class="table-empty">No bookings yet.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = recent.map(b => `
+        <tr>
+          <td><span class="ref-tag">${b.id.slice(0,8).toUpperCase()}</span></td>
+          <td><div class="customer-name">${b.name||"—"}</div><div class="customer-contact">${b.contact||""}</div></td>
+          <td>${b.packageTitle||"—"}</td>
+          <td>${b.pax||"—"}</td>
+          <td>${b.travelDate||"—"}</td>
+          <td class="price-cell">₱${(b.totalPrice||0).toLocaleString()}</td>
+          <td><span class="status-badge status-${(b.status||"pending").toLowerCase()}">${b.status||"Pending"}</span></td>
+        </tr>`).join("");
+    }
+    loadDashboard();
+  </script>
+</body>
+</html>

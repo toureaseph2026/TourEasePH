@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Package Details — TourEase PH</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/main.css"/>
+  <link rel="stylesheet" href="css/components.css"/>
+  <link rel="stylesheet" href="css/package-detail.css"/>
+</head>
+<body>
+
+  <!-- ===== NAVBAR ===== -->
+  <nav class="navbar">
+    <a href="index.html" class="logo"><img src="logo.jpeg" alt="TourEase PH" class="logo-img"><span class="logo-text">TourEase <em>PH</em></span></a>
+    <ul class="nav-links">
+      <li><a href="packages.html">Packages</a></li>
+      <li><a href="hotels.html">Hotels</a></li>
+      <li><a href="activities.html">Activities</a></li>
+      <li><a href="airfare.html">Airfare</a></li>
+    </ul>
+    <a href="booking.html" class="btn btn-primary">Book Now</a>
+      <button class="nav-menu-btn" id="menuBtn" aria-label="Menu">
+      <span></span><span></span><span></span>
+    </button>
+  </nav>
+  <nav class="nav-mobile" id="navMobile">
+    <a href="packages.html">Packages</a>
+    <a href="hotels.html">Hotels</a>
+    <a href="activities.html">Activities</a>
+    <a href="airfare.html">Airfare Guide</a>
+    <a href="nightlife.html">Nightlife</a>
+    <a href="booking.html" class="btn btn-primary">Book Now</a>
+  </nav>
+
+  <!-- ===== HERO IMAGE ===== -->
+  <div class="detail-hero" id="detailHero">
+    <div class="detail-hero-overlay">
+      <div class="detail-hero-content">
+        <a href="packages.html" class="back-link">← All Packages</a>
+        <span class="pkg-badge" id="heroBadge"></span>
+        <h1 id="heroTitle">Loading...</h1>
+        <div class="hero-meta">
+          <span id="heroLocation">📍</span>
+          <span id="heroDuration">⏱</span>
+          <span id="heroPrice"></span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== STICKY BOOK BAR ===== -->
+  <div class="sticky-bar" id="stickyBar">
+    <div class="sticky-bar-inner">
+      <div class="sticky-info">
+        <span id="stickyTitle" class="sticky-title">Package</span>
+        <span id="stickyPrice" class="sticky-price"></span>
+      </div>
+      <a href="#booking-anchor" class="btn btn-primary">Book This Package</a>
+    </div>
+  </div>
+
+  <!-- ===== MAIN CONTENT ===== -->
+  <div class="detail-layout">
+
+    <!-- LEFT: Main Content -->
+    <main class="detail-main">
+
+      <!-- Overview -->
+      <section class="detail-section" id="sectionOverview">
+        <h2>Overview</h2>
+        <p id="overviewText"></p>
+        <div class="highlights-list" id="highlightsList"></div>
+        <div class="notes-box" id="notesBox"></div>
+      </section>
+
+      <!-- Itinerary -->
+      <section class="detail-section" id="sectionItinerary">
+        <h2>📅 Day-by-Day Itinerary</h2>
+        <div class="itinerary-timeline" id="itineraryTimeline">
+          <!-- Populated by detail.js -->
+        </div>
+      </section>
+
+      <!-- Inclusions -->
+      <section class="detail-section" id="sectionInclusions">
+        <h2>✅ What's Included</h2>
+        <div class="inclusions-grid" id="inclusionsGrid">
+          <!-- Populated by detail.js -->
+        </div>
+      </section>
+
+      <!-- Island Hopping -->
+      <section class="detail-section" id="sectionIslandHopping">
+        <h2>⛵ Island Hopping Options</h2>
+        <p class="section-sub">Available tours for this destination</p>
+        <div class="island-grid" id="islandGrid">
+          <!-- Populated by detail.js -->
+        </div>
+      </section>
+
+      <!-- Nightlife -->
+      <section class="detail-section" id="sectionNightlife" style="display:none">
+        <h2>🎉 Nightlife Spots</h2>
+        <p class="section-sub">Best bars, clubs and dining for after the sun sets</p>
+        <div class="nightlife-grid" id="nightlifeGrid">
+          <!-- Populated by detail.js -->
+        </div>
+      </section>
+
+      <!-- Hotels -->
+      <section class="detail-section" id="sectionHotels">
+        <h2>🏨 Recommended Hotels</h2>
+        <p class="section-sub">Handpicked stays for this destination</p>
+        <div class="hotels-list" id="hotelsList">
+          <!-- Populated by detail.js -->
+        </div>
+      </section>
+
+    </main>
+
+    <!-- RIGHT: Sidebar -->
+    <aside class="detail-sidebar">
+
+      <!-- Pricing Tiers -->
+      <div class="sidebar-card" id="pricingCard">
+        <h3>💰 Choose Your Budget</h3>
+        <div class="pricing-tiers" id="pricingTiers">
+          <!-- Populated by detail.js -->
+        </div>
+      </div>
+
+      <!-- Book Now CTA -->
+      <div class="sidebar-card sidebar-book" id="booking-anchor">
+        <h3>Ready to Book?</h3>
+        <p>We handle everything — hotel, flights & tours.</p>
+        <div class="selected-tier-display" id="selectedTierDisplay">
+          <span class="selected-label">Selected:</span>
+          <span id="selectedTierName">Standard</span>
+          <span id="selectedTierPrice" class="selected-price"></span>
+        </div>
+        <a id="bookNowBtn" href="booking.html" class="btn btn-primary btn-lg" style="width:100%; text-align:center;">
+          Book Now
+        </a>
+        <p class="book-note">📞 Or call us: <strong>0956-367-0965</strong></p>
+        <p class="book-note">💳 GCash · BDO · Bank Transfer</p>
+      </div>
+
+      <!-- Quick Facts -->
+      <div class="sidebar-card" id="quickFacts">
+        <h3>📋 Quick Facts</h3>
+        <ul class="facts-list" id="factsList"></ul>
+      </div>
+
+    </aside>
+
+  </div>
+
+  <!-- ===== FOOTER ===== -->
+  <footer class="footer">
+    <div class="footer-brand">
+      <span class="logo"><img src="logo.jpeg" alt="TourEase PH" class="logo-img"><span class="logo-text">TourEase <em>PH</em></span></span>
+      <p>Your trusted Philippine travel facilitator</p>
+    </div>
+    <div class="footer-links">
+      <a href="packages.html">Packages</a>
+      <a href="hotels.html">Hotels</a>
+      <a href="activities.html">Island Hopping</a>
+      <a href="airfare.html">Airfare Guide</a>
+      <a href="nightlife.html">Nightlife</a>
+    </div>
+    <div class="footer-contact">
+      <a class="footer-contact-item" href="tel:+639563670965">
+        <span class="fci-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 13a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 3.6 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+        </span>
+        <span>0956-367-0965</span>
+      </a>
+      <a class="footer-contact-item" href="tel:+639491454491">
+        <span class="fci-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 13a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 3.6 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+        </span>
+        <span>0949-145-4491</span>
+      </a>
+      <a class="footer-contact-item" href="https://www.facebook.com/share/1HHsdyg5XU/" target="_blank" rel="noopener">
+        <span class="fci-icon fci-facebook">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>
+        </span>
+        <span>TourEase PH Facebook</span>
+      </a>
+      <a class="footer-contact-item" href="https://m.me/TourEasePH" target="_blank" rel="noopener">
+        <span class="fci-icon fci-gcash">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+        </span>
+        <span>GCash · BDO Transfer</span>
+      </a>
+    </div>
+    <div class="footer-bottom">
+      <div class="footer-bottom-inner">
+        <p>© 2025 TourEase PH · All rights reserved.</p>
+        <a href="https://www.facebook.com/share/1HHsdyg5XU/" target="_blank" class="fb-page-btn" rel="noopener">
+          <svg viewBox="0 0 24 24" fill="currentColor" width="16" height="16"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>
+          Follow on Facebook
+        </a>
+        <a href="login.html" style="color:inherit;opacity:0.4;font-size:0.78em;">Admin</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/data.js"></script>
+  <script src="js/detail-data.js"></script>
+  <script src="js/detail.js"></script>
+  <script src="js/animations.js"></script>
+</body>
+</html>

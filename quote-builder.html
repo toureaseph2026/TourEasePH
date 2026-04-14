@@ -1,0 +1,906 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Quote Builder — TourEase Admin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/main.css"/>
+  <link rel="stylesheet" href="css/admin.css"/>
+  <style>
+    /* ── Day-mode override for this page ── */
+    body.qb-body {
+      background: #F0F5FA !important;
+      color: #1A2E3D;
+    }
+    .qb-body .admin-nav {
+      background: rgba(7,30,46,0.96) !important;
+    }
+    /* ── Layout ── */
+    .qb-layout {
+      max-width: 1340px; margin: 0 auto;
+      padding: 86px 20px 60px;
+      display: flex; flex-direction: column; gap: 22px;
+    }
+    /* ── Page header ── */
+    .qb-header { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px; }
+    .qb-header h1 {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: clamp(1.5rem, 3vw, 1.9rem);
+      color: #0B3D5C; display:flex; align-items:center; gap:10px;
+    }
+    .qb-header h1 svg { color: #C9951A; }
+    .qb-header p { font-size:.82rem; color:#7A90A4; margin-top:3px; }
+    /* ── Card shell ── */
+    .qb-card {
+      background: #fff;
+      border: 1.5px solid rgba(11,61,92,0.08);
+      border-radius: 18px;
+      box-shadow: 0 4px 20px rgba(11,61,92,0.07);
+      overflow: hidden;
+    }
+    .qb-card-header {
+      display:flex; align-items:center; justify-content:space-between; gap:10px;
+      padding: 14px 20px;
+      border-bottom: 1.5px solid rgba(11,61,92,0.07);
+      background: #FAFCFF;
+    }
+    .qb-card-title {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 1.05rem; font-weight:700; color:#0B3D5C;
+      display:flex; align-items:center; gap:8px;
+    }
+    .qb-card-title svg { color: #C9951A; flex-shrink:0; }
+    .qb-card-sub { font-size:.72rem; color:#7A90A4; }
+    /* ── Trackers row ── */
+    .qb-trackers {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+    }
+    @media (max-width: 900px) { .qb-trackers { grid-template-columns: 1fr; } }
+    /* ── Widget embed ── */
+    .qb-widget-body { padding:14px; min-height:200px; }
+    .qb-widget-body [data-skyscanner-widget],
+    .qb-widget-body iframe { width:100%; border-radius:10px; }
+    .qb-fallback {
+      min-height:160px; border:1.5px dashed rgba(11,61,92,0.12);
+      border-radius:12px; display:flex; flex-direction:column;
+      align-items:center; justify-content:center; gap:10px;
+      padding:24px; text-align:center; color:#7A90A4;
+    }
+    .qb-fallback p { font-size:.83rem; line-height:1.6; }
+    .qb-fallback a { color:#0077B6; font-weight:600; font-size:.83rem; }
+    .qb-dest-bar { display:flex; gap:8px; padding:10px 14px; border-bottom:1px solid rgba(11,61,92,0.07); flex-wrap:wrap; }
+    .qb-dest-pill {
+      display:inline-flex; align-items:center; gap:5px;
+      background:rgba(0,119,182,0.08); border:1px solid rgba(0,119,182,0.2);
+      color:#0077B6; font-size:.72rem; font-weight:700;
+      padding:5px 12px; border-radius:99px; cursor:pointer;
+      transition:all .2s ease;
+    }
+    .qb-dest-pill:hover,.qb-dest-pill.active { background:rgba(0,119,182,0.18); border-color:#0077B6; color:#004F80; }
+    /* ── Calculator grid ── */
+    .qb-calc-grid {
+      display:grid; grid-template-columns:1fr 1fr 1fr;
+      gap:0; 
+    }
+    @media (max-width:900px) { .qb-calc-grid { grid-template-columns:1fr; } }
+    .qb-calc-col { padding:20px; border-right:1.5px solid rgba(11,61,92,0.07); }
+    .qb-calc-col:last-child { border-right:none; }
+    @media (max-width:900px) { .qb-calc-col { border-right:none; border-bottom:1.5px solid rgba(11,61,92,0.07); } }
+    .qb-calc-col:last-child { border-bottom:none; }
+    .qb-col-label {
+      font-size:.68rem; font-weight:800; letter-spacing:.12em;
+      text-transform:uppercase; color:#7A90A4; margin-bottom:14px;
+      display:flex; align-items:center; gap:6px;
+    }
+    .qb-col-label span { width:8px; height:8px; border-radius:50%; flex-shrink:0; }
+    /* ── Inputs ── */
+    .qb-label { font-size:.72rem; font-weight:700; color:#7A90A4; letter-spacing:.08em; text-transform:uppercase; margin-bottom:5px; display:block; }
+    .qb-input-wrap { position:relative; margin-bottom:12px; }
+    .qb-prefix { position:absolute; left:11px; top:50%; transform:translateY(-50%); font-weight:700; color:#C9951A; font-size:.88rem; pointer-events:none; }
+    .qb-input {
+      width:100%; padding:10px 11px 10px 28px;
+      background:#F8FBFF; border:1.5px solid rgba(11,61,92,0.12);
+      border-radius:10px; font-family:'Plus Jakarta Sans',sans-serif;
+      font-size:.95rem; font-weight:600; color:#1A2E3D; outline:none;
+      transition:border-color .2s,box-shadow .2s;
+    }
+    .qb-input:focus { border-color:#0077B6; box-shadow:0 0 0 3px rgba(0,119,182,0.1); }
+    .qb-input::placeholder { color:#B0BEC5; font-weight:400; }
+    .qb-select {
+      width:100%; padding:10px 11px; margin-bottom:12px;
+      background:#F8FBFF; border:1.5px solid rgba(11,61,92,0.12);
+      border-radius:10px; font-family:'Plus Jakarta Sans',sans-serif;
+      font-size:.88rem; font-weight:500; color:#1A2E3D;
+      outline:none; cursor:pointer; transition:border-color .2s;
+    }
+    .qb-select:focus { border-color:#0077B6; }
+    /* ── Result pills ── */
+    .qb-breakdown {
+      background:#F8FBFF; border:1.5px solid rgba(11,61,92,0.08);
+      border-radius:12px; padding:12px; margin-bottom:12px;
+    }
+    .qb-brow {
+      display:flex; justify-content:space-between; align-items:center;
+      font-size:.8rem; padding:4px 0; border-bottom:1px solid rgba(11,61,92,0.06);
+    }
+    .qb-brow:last-child { border-bottom:none; }
+    .qb-brow span { color:#7A90A4; }
+    .qb-brow strong { color:#1A2E3D; font-weight:600; }
+    .qb-brow.hi strong { color:#0077B6; font-weight:700; }
+    /* ── Quote total display ── */
+    .qb-total {
+      display:flex; justify-content:space-between; align-items:center;
+      background:linear-gradient(135deg,#EBF5FB,#E8F4F8);
+      border:1.5px solid rgba(0,119,182,0.2);
+      border-radius:12px; padding:14px 16px; margin-bottom:14px;
+    }
+    .qb-total-label { font-size:.7rem; font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:#0077B6; }
+    .qb-total-amt { font-family:'Cormorant Garamond',Georgia,serif; font-size:2rem; font-weight:700; color:#0B3D5C; line-height:1; }
+    .qb-total-sub { font-size:.72rem; color:#7A90A4; margin-top:2px; }
+    /* Grand total column highlight */
+    .qb-calc-col.grand { background:linear-gradient(180deg,#FAFCFF,#F0F7FF); }
+    .qb-grand-total {
+      background:linear-gradient(135deg,#0B3D5C,#0077B6);
+      border-radius:14px; padding:18px;
+      text-align:center; margin-bottom:14px;
+      box-shadow: 0 6px 20px rgba(0,119,182,0.25);
+    }
+    .qb-grand-label { font-size:.68rem; font-weight:800; letter-spacing:.14em; text-transform:uppercase; color:rgba(255,255,255,0.65); margin-bottom:8px; }
+    .qb-grand-amt { font-family:'Cormorant Garamond',Georgia,serif; font-size:2.6rem; font-weight:700; color:#FFD166; line-height:1; }
+    .qb-grand-per-pax { font-size:.75rem; color:rgba(255,255,255,0.5); margin-top:5px; }
+    .qb-downpayment { font-size:.8rem; color:#0077B6; font-weight:600; text-align:center; margin-bottom:14px; }
+    /* ── Buttons ── */
+    .qb-btn {
+      display:flex; align-items:center; justify-content:center; gap:7px;
+      width:100%; padding:11px; border:none; border-radius:10px;
+      font-family:'Plus Jakarta Sans',sans-serif; font-size:.85rem; font-weight:700;
+      cursor:pointer; transition:all .2s ease; margin-bottom:8px;
+    }
+    .qb-btn-primary { background:linear-gradient(135deg,#0077B6,#00A8CC); color:#fff; box-shadow:0 4px 14px rgba(0,119,182,0.25); }
+    .qb-btn-primary:hover { transform:translateY(-2px); box-shadow:0 7px 20px rgba(0,119,182,0.38); }
+    .qb-btn-gold { background:linear-gradient(135deg,#C9951A,#FFD166); color:#071E2E; font-weight:800; box-shadow:0 4px 14px rgba(201,149,26,0.3); }
+    .qb-btn-gold:hover { transform:translateY(-2px); box-shadow:0 7px 20px rgba(201,149,26,0.45); }
+    .qb-btn-outline { background:transparent; color:#0077B6; border:1.5px solid rgba(0,119,182,0.3); }
+    .qb-btn-outline:hover { background:rgba(0,119,182,0.06); border-color:#0077B6; }
+    .qb-btn.copied { background:linear-gradient(135deg,#16a34a,#22c55e) !important; color:#fff !important; }
+    /* ── Inclusions checklist ── */
+    .qb-inclusions { display:flex; flex-direction:column; gap:6px; margin-bottom:12px; }
+    .qb-inc-item { display:flex; align-items:center; gap:8px; font-size:.82rem; cursor:pointer; user-select:none; }
+    .qb-inc-item input[type=checkbox] { width:15px; height:15px; accent-color:#0077B6; cursor:pointer; flex-shrink:0; }
+    /* ── Image Generator Canvas ── */
+    .qb-img-section { padding:20px; }
+    .qb-canvas-wrap {
+      display:flex; justify-content:center;
+      background:#E8EEF4; border-radius:12px;
+      padding:20px; margin-bottom:16px;
+      min-height:200px; align-items:center;
+    }
+    #quoteCanvas {
+      max-width:100%; border-radius:10px;
+      box-shadow:0 8px 32px rgba(11,61,92,0.18);
+      display:none;
+    }
+    .qb-canvas-placeholder {
+      display:flex; flex-direction:column; align-items:center; gap:10px;
+      color:#7A90A4; text-align:center; padding:20px;
+    }
+    .qb-canvas-placeholder svg { opacity:.4; }
+    .qb-canvas-placeholder p { font-size:.85rem; line-height:1.6; }
+    /* ── Two-col for image section ── */
+    .qb-img-grid {
+      display:grid; grid-template-columns:1fr 360px;
+      gap:0;
+    }
+    @media (max-width:900px) { .qb-img-grid { grid-template-columns:1fr; } }
+    .qb-img-controls {
+      padding:20px; border-right:1.5px solid rgba(11,61,92,0.07);
+    }
+    @media (max-width:900px) { .qb-img-controls { border-right:none; border-bottom:1.5px solid rgba(11,61,92,0.07); } }
+  </style>
+</head>
+<body class="admin-body qb-body">
+  <nav class="admin-nav" id="adminNav"></nav>
+
+  <div class="qb-layout">
+
+    <!-- Header -->
+    <div class="qb-header">
+      <div>
+        <h1>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="24" height="24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+          Quote Builder
+        </h1>
+        <p>Live trackers · Smart calculator · Image quote generator</p>
+      </div>
+      <div id="autoCalcBadge" style="display:none;background:rgba(0,119,182,0.1);border:1px solid rgba(0,119,182,0.25);color:#0077B6;font-size:.72rem;font-weight:700;padding:5px 13px;border-radius:99px;letter-spacing:.07em">✅ AUTO-SUMMED</div>
+    </div>
+
+    <!-- ═══ 1. SKYSCANNER TRACKERS ═══ -->
+    <div class="qb-trackers">
+
+      <!-- Flight Tracker -->
+      <div class="qb-card">
+        <div class="qb-card-header">
+          <div class="qb-card-title">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg>
+            Flight Tracker
+          </div>
+          <span class="qb-card-sub">Skyscanner · Market PH · PHP</span>
+        </div>
+        <div class="qb-dest-bar" id="flightDestBar">
+          <button class="qb-dest-pill active" onclick="openFlight('MNL','MPH',this)">MNL→Boracay</button>
+          <button class="qb-dest-pill" onclick="openFlight('MNL','PPS',this)">MNL→Palawan</button>
+          <button class="qb-dest-pill" onclick="openFlight('MNL','ENI',this)">MNL→El Nido</button>
+          <button class="qb-dest-pill" onclick="openFlight('MNL','USU',this)">MNL→Coron</button>
+          <button class="qb-dest-pill" onclick="openFlight('CEB','PPS',this)">CEB→Palawan</button>
+        </div>
+        <div class="qb-widget-body" id="flightWidgetBody">
+          <script src="https://widgets.skyscanner.net/widget-server/js/loader.js" async></script>
+          <div data-skyscanner-widget="FlightSearchWidget"
+               data-locale="en-GB" data-market="PH" data-currency="PHP"
+               data-origin-iata="MNL" style="width:100%"></div>
+          <div class="qb-fallback" id="flightFallback" style="display:none">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="32" height="32"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg>
+            <p>Widget may be blocked by your browser.<br/>Use quick links above to open Skyscanner.</p>
+            <a href="https://www.skyscanner.com.ph/flights/mnl/mph/" target="_blank" rel="noopener">Open MNL→Boracay ↗</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Hotel Tracker -->
+      <div class="qb-card">
+        <div class="qb-card-header">
+          <div class="qb-card-title">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+            Hotel Tracker
+          </div>
+          <span class="qb-card-sub">Skyscanner Hotels · PHP</span>
+        </div>
+        <div class="qb-dest-bar" id="hotelDestBar">
+          <button class="qb-dest-pill active" onclick="loadHotelWidget('Boracay',this)">Boracay</button>
+          <button class="qb-dest-pill" onclick="loadHotelWidget('Puerto Princesa',this)">Puerto Princesa</button>
+          <button class="qb-dest-pill" onclick="loadHotelWidget('El Nido',this)">El Nido</button>
+          <button class="qb-dest-pill" onclick="loadHotelWidget('Coron',this)">Coron</button>
+        </div>
+        <div class="qb-widget-body" id="hotelWidgetBody">
+          <div data-skyscanner-widget="HotelSearchWidget"
+               data-locale="en-GB" data-market="PH" data-currency="PHP"
+               data-destination-name="Boracay" style="width:100%"></div>
+          <div class="qb-fallback" id="hotelFallback" style="display:none">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="32" height="32"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+            <p>Widget may be blocked.<br/>Use links below to search.</p>
+            <a href="https://www.skyscanner.com.ph/hotels/philippines/boracay-hotels" target="_blank" rel="noopener">Open Boracay Hotels ↗</a>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /trackers -->
+
+    <!-- ═══ 2. CALCULATOR ═══ -->
+    <div class="qb-card">
+      <div class="qb-card-header">
+        <div class="qb-card-title">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="10" x2="16" y2="10"/><line x1="8" y1="14" x2="12" y2="14"/></svg>
+          TourEase Calculator
+        </div>
+        <span class="qb-card-sub">Enter live prices from trackers above</span>
+      </div>
+      <div class="qb-calc-grid">
+
+        <!-- Flight Column -->
+        <div class="qb-calc-col">
+          <div class="qb-col-label"><span style="background:#0077B6"></span>✈️ Flight Quote</div>
+
+          <label class="qb-label">Route</label>
+          <select class="qb-select" id="cFlightRoute">
+            <option value="">— Select route —</option>
+            <option>MNL → Boracay (MPH)</option>
+            <option>MNL → Puerto Princesa (PPS)</option>
+            <option>MNL → El Nido (ENI)</option>
+            <option>MNL → Coron (USU)</option>
+            <option>CEB → Puerto Princesa (PPS)</option>
+          </select>
+
+          <label class="qb-label">Base Fare per Pax (₱)</label>
+          <div class="qb-input-wrap">
+            <span class="qb-prefix">₱</span>
+            <input class="qb-input" type="number" id="cFlightFare" placeholder="e.g. 2500" min="0" step="50" oninput="calc()"/>
+          </div>
+
+          <label class="qb-label">Passengers</label>
+          <div class="qb-input-wrap">
+            <input class="qb-input" type="number" id="cPax" placeholder="2" min="1" max="50" value="2" style="padding-left:11px" oninput="calc()"/>
+          </div>
+
+          <div class="qb-breakdown">
+            <div class="qb-brow"><span>Base × Pax</span><strong id="fb1">₱0</strong></div>
+            <div class="qb-brow"><span>Service Fee (₱500 × pax)</span><strong id="fb2">+₱0</strong></div>
+            <div class="qb-brow hi"><span>Flight Subtotal</span><strong id="fb3">₱0</strong></div>
+          </div>
+          <div class="qb-total">
+            <div>
+              <div class="qb-total-label">Flight Quote</div>
+              <div class="qb-total-sub" id="fPerPax"></div>
+            </div>
+            <div class="qb-total-amt" id="fTotal">₱0</div>
+          </div>
+        </div>
+
+        <!-- Hotel Column -->
+        <div class="qb-calc-col">
+          <div class="qb-col-label"><span style="background:#3A7D5E"></span>🏨 Hotel Quote</div>
+
+          <label class="qb-label">Destination</label>
+          <select class="qb-select" id="cHotelDest" oninput="calc()">
+            <option value="">— Select —</option>
+            <option>Boracay</option><option>Puerto Princesa</option>
+            <option>El Nido</option><option>Coron</option><option>Pangasinan</option>
+          </select>
+
+          <label class="qb-label">Nightly Rate (₱)</label>
+          <div class="qb-input-wrap">
+            <span class="qb-prefix">₱</span>
+            <input class="qb-input" type="number" id="cHotelRate" placeholder="e.g. 5000" min="0" step="100" oninput="calc()"/>
+          </div>
+
+          <label class="qb-label">Nights</label>
+          <div class="qb-input-wrap">
+            <input class="qb-input" type="number" id="cNights" placeholder="2" min="1" max="30" value="2" style="padding-left:11px" oninput="calc()"/>
+          </div>
+
+          <div class="qb-breakdown">
+            <div class="qb-brow"><span>Rate × Nights</span><strong id="hb1">₱0</strong></div>
+            <div class="qb-brow"><span>12% VAT</span><strong id="hb2">+₱0</strong></div>
+            <div class="qb-brow"><span>15% Service Fee</span><strong id="hb3">+₱0</strong></div>
+            <div class="qb-brow hi"><span>Hotel Subtotal</span><strong id="hb4">₱0</strong></div>
+          </div>
+          <div class="qb-total">
+            <div>
+              <div class="qb-total-label">Hotel Quote</div>
+              <div class="qb-total-sub" id="hPerNight"></div>
+            </div>
+            <div class="qb-total-amt" id="hTotal">₱0</div>
+          </div>
+        </div>
+
+        <!-- Grand Total Column -->
+        <div class="qb-calc-col grand">
+          <div class="qb-col-label"><span style="background:#C9951A"></span>📦 Full Package</div>
+
+          <label class="qb-label">Location / Trip Name</label>
+          <div class="qb-input-wrap">
+            <input class="qb-input" type="text" id="cTripName" placeholder="e.g. Boracay 3D2N" style="padding-left:11px" oninput="updateQuoteText()"/>
+          </div>
+
+          <label class="qb-label">Travel Dates</label>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px">
+            <div class="qb-input-wrap" style="margin:0">
+              <input class="qb-input" type="date" id="cDateFrom" style="padding-left:11px;font-size:.82rem" oninput="updateQuoteText()"/>
+            </div>
+            <div class="qb-input-wrap" style="margin:0">
+              <input class="qb-input" type="date" id="cDateTo" style="padding-left:11px;font-size:.82rem" oninput="updateQuoteText()"/>
+            </div>
+          </div>
+
+          <label class="qb-label">What's Included</label>
+          <div class="qb-inclusions" id="inclusionChecks">
+            <label class="qb-inc-item"><input type="checkbox" checked onchange="updateQuoteText()"> Roundtrip Flights</label>
+            <label class="qb-inc-item"><input type="checkbox" checked onchange="updateQuoteText()"> Hotel Accommodation</label>
+            <label class="qb-inc-item"><input type="checkbox" checked onchange="updateQuoteText()"> Island Hopping Tour</label>
+            <label class="qb-inc-item"><input type="checkbox" checked onchange="updateQuoteText()"> Transfers</label>
+            <label class="qb-inc-item"><input type="checkbox" onchange="updateQuoteText()"> Tour Guide</label>
+            <label class="qb-inc-item"><input type="checkbox" onchange="updateQuoteText()"> Meals (Breakfast)</label>
+            <label class="qb-inc-item"><input type="checkbox" onchange="updateQuoteText()"> Travel Insurance</label>
+          </div>
+
+          <div class="qb-grand-total">
+            <div class="qb-grand-label">Total Package Quote</div>
+            <div class="qb-grand-amt" id="grandTotal">₱0</div>
+            <div class="qb-grand-per-pax" id="grandPerPax"></div>
+          </div>
+
+          <div class="qb-downpayment" id="downpaymentLine"></div>
+
+          <button class="qb-btn qb-btn-primary" id="copyQuoteBtn" onclick="copyTextQuote()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            Copy Text Quote
+          </button>
+          <button class="qb-btn qb-btn-gold" onclick="generateImage()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+            Generate Quote Image ↓
+          </button>
+        </div>
+
+      </div><!-- /calc-grid -->
+    </div><!-- /calculator card -->
+
+    <!-- ═══ 3. IMAGE QUOTE GENERATOR ═══ -->
+    <div class="qb-card">
+      <div class="qb-card-header">
+        <div class="qb-card-title">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+          Image Quote Generator
+        </div>
+        <span class="qb-card-sub">Ready to share on Viber, Messenger, or Email</span>
+      </div>
+
+      <div class="qb-img-grid">
+        <!-- Canvas preview -->
+        <div class="qb-img-section">
+          <div class="qb-canvas-wrap" id="canvasWrap">
+            <div class="qb-canvas-placeholder" id="canvasPlaceholder">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="48" height="48"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+              <p>Fill in the calculator<br/>then click <strong>"Generate Quote Image"</strong><br/>to preview your quote card here.</p>
+            </div>
+            <canvas id="quoteCanvas" width="720" height="960"></canvas>
+          </div>
+
+          <div style="display:flex;gap:10px;flex-wrap:wrap" id="imgActions" style="display:none">
+            <button class="qb-btn qb-btn-gold" onclick="downloadImage()" style="flex:1;min-width:160px">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              Download PNG
+            </button>
+            <button class="qb-btn qb-btn-outline" onclick="generateImage()" style="flex:1;min-width:160px">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+              Regenerate
+            </button>
+          </div>
+        </div>
+
+        <!-- Image controls -->
+        <div class="qb-img-controls">
+          <div class="qb-col-label" style="margin-bottom:16px">
+            <span style="background:#C9951A;width:8px;height:8px;border-radius:50%;flex-shrink:0"></span>
+            Image Settings
+          </div>
+
+          <label class="qb-label">Quote Style</label>
+          <select class="qb-select" id="imgStyle">
+            <option value="ocean">Ocean Blue (Default)</option>
+            <option value="tropical">Tropical Gold</option>
+            <option value="navy">Deep Navy</option>
+            <option value="sunset">Sunset Coral</option>
+          </select>
+
+          <label class="qb-label">Agent Name / Tagline</label>
+          <div class="qb-input-wrap">
+            <input class="qb-input" type="text" id="imgAgent" placeholder="e.g. Erwin · TourEase PH" value="TourEase PH" style="padding-left:11px"/>
+          </div>
+
+          <label class="qb-label">Contact Info (shown on image)</label>
+          <div class="qb-input-wrap">
+            <input class="qb-input" type="text" id="imgContact" placeholder="0956-367-0965" value="0956-367-0965 · 0949-145-4491" style="padding-left:11px"/>
+          </div>
+
+          <label class="qb-label">Facebook Page</label>
+          <div class="qb-input-wrap">
+            <input class="qb-input" type="text" id="imgFacebook" placeholder="fb.com/TourEasePH" value="fb.com/TourEasePH" style="padding-left:11px"/>
+          </div>
+
+          <div style="background:#FFF8E7;border:1px solid rgba(201,149,26,0.25);border-radius:10px;padding:12px;font-size:.78rem;color:#6B4A00;line-height:1.6;margin-top:8px">
+            <strong style="display:block;margin-bottom:4px;color:#C9951A">💡 Tips</strong>
+            Fill the calculator first — the image auto-pulls all data.
+            Download the PNG then send directly on Viber / Messenger.
+            Quote ID is auto-generated each time.
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /qb-layout -->
+
+  <script type="module" src="./firebase/config.js"></script>
+  <script src="js/admin-shell.js" type="module"></script>
+  <script>
+  /* ═══════════════════════════════════════════
+     QUOTE BUILDER — Logic
+  ═══════════════════════════════════════════ */
+  const fmt  = n => "₱" + Math.round(n || 0).toLocaleString("en-PH");
+  const fmtK = n => n >= 1000 ? "₱" + (n/1000).toFixed(1).replace(".0","") + "K" : fmt(n);
+
+  let state = {
+    flightTotal: 0, hotelTotal: 0, grand: 0,
+    pax: 2, tripName: "", dateFrom: "", dateTo: "", inclusions: []
+  };
+
+  /* ── Calculator ── */
+  function calc() {
+    const fare   = parseFloat(document.getElementById("cFlightFare").value) || 0;
+    const pax    = parseInt(document.getElementById("cPax").value)          || 1;
+    const rate   = parseFloat(document.getElementById("cHotelRate").value)  || 0;
+    const nights = parseInt(document.getElementById("cNights").value)       || 1;
+
+    // Flight
+    const fBase = fare * pax;
+    const fFee  = 500  * pax;
+    const fTot  = fBase + fFee;
+    document.getElementById("fb1").textContent = fmt(fBase);
+    document.getElementById("fb2").textContent = "+ " + fmt(fFee);
+    document.getElementById("fb3").textContent = fmt(fTot);
+    document.getElementById("fTotal").textContent = fmt(fTot);
+    document.getElementById("fPerPax").textContent = pax > 1 ? fmt(fare + 500) + " per pax" : "";
+
+    // Hotel
+    const hBase = rate * nights;
+    const hVat  = hBase * 0.12;
+    const hSvc  = hBase * 0.15;
+    const hTot  = hBase + hVat + hSvc;
+    document.getElementById("hb1").textContent = fmt(hBase);
+    document.getElementById("hb2").textContent = "+ " + fmt(hVat);
+    document.getElementById("hb3").textContent = "+ " + fmt(hSvc);
+    document.getElementById("hb4").textContent = fmt(hTot);
+    document.getElementById("hTotal").textContent = fmt(hTot);
+    document.getElementById("hPerNight").textContent = nights > 1 ? fmt(hTot / nights) + " per night incl. taxes" : "";
+
+    // Grand
+    const grand = fTot + hTot;
+    state.flightTotal = fTot;
+    state.hotelTotal  = hTot;
+    state.grand = grand;
+    state.pax   = pax;
+
+    document.getElementById("grandTotal").textContent = fmt(grand);
+    document.getElementById("grandPerPax").textContent = pax > 1 ? fmt(grand / pax) + " per pax" : "";
+    document.getElementById("downpaymentLine").textContent = grand > 0 ? "50% Downpayment: " + fmt(grand * 0.5) : "";
+
+    const badge = document.getElementById("autoCalcBadge");
+    badge.style.display = (fTot > 0 && hTot > 0) ? "block" : "none";
+
+    updateQuoteText();
+  }
+
+  function updateQuoteText() {
+    const trip    = document.getElementById("cTripName").value || "Trip";
+    const df      = document.getElementById("cDateFrom").value;
+    const dt      = document.getElementById("cDateTo").value;
+    const pax     = parseInt(document.getElementById("cPax").value) || 1;
+    const incs    = [...document.querySelectorAll("#inclusionChecks input:checked")]
+                      .map(c => c.parentElement.textContent.trim());
+    state.tripName   = trip;
+    state.dateFrom   = df;
+    state.dateTo     = dt;
+    state.inclusions = incs;
+  }
+
+  /* ── Widget quick-link helpers ── */
+  window.openFlight = (o, d, btn) => {
+    document.querySelectorAll("#flightDestBar .qb-dest-pill").forEach(p => p.classList.remove("active"));
+    btn.classList.add("active");
+    window.open(`https://www.skyscanner.com.ph/transport/flights/${o.toLowerCase()}/${d.toLowerCase()}/`, "_blank");
+  };
+  window.loadHotelWidget = (dest, btn) => {
+    document.querySelectorAll("#hotelDestBar .qb-dest-pill").forEach(p => p.classList.remove("active"));
+    btn.classList.add("active");
+    const destMap = {
+      "Boracay": "boracay-hotels", "Puerto Princesa": "puerto-princesa-hotels",
+      "El Nido": "el-nido-palawan-hotels", "Coron": "coron-palawan-hotels"
+    };
+    window.open(`https://www.skyscanner.com.ph/hotels/philippines/${destMap[dest] || "hotels"}`, "_blank");
+  };
+
+  /* ── Copy text quote ── */
+  function copyTextQuote() {
+    const trip = document.getElementById("cTripName").value || "Trip";
+    const df   = document.getElementById("cDateFrom").value || "TBD";
+    const dt   = document.getElementById("cDateTo").value   || "TBD";
+    const pax  = state.pax;
+    const incs = state.inclusions;
+    const qId  = "TE-" + Math.random().toString(36).slice(2,6).toUpperCase();
+
+    const text = [
+      "✈️ TourEase PH — Package Quote",
+      `Trip: ${trip}`,
+      `Travel Dates: ${df} → ${dt}`,
+      `Passengers: ${pax} pax`,
+      "",
+      "What's Included:",
+      ...incs.map(i => `  ✅ ${i}`),
+      "",
+      state.flightTotal > 0 ? `✈️ Flight: ${fmt(state.flightTotal)}` : "",
+      state.hotelTotal  > 0 ? `🏨 Hotel: ${fmt(state.hotelTotal)}`   : "",
+      "────────────────────",
+      `TOTAL: ${fmt(state.grand)}`,
+      pax > 1 ? `(${fmt(state.grand / pax)} per pax)` : "",
+      "",
+      `50% DP: ${fmt(state.grand * 0.5)}`,
+      "",
+      `⏰ Valid 24 hours · Quote ID: ${qId}`,
+      "📲 toureaseph2026@gmail.com",
+      "Facebook: fb.com/TourEasePH",
+    ].filter(l => l !== "" || true).join("\n");
+
+    navigator.clipboard.writeText(text).then(() => {
+      const btn = document.getElementById("copyQuoteBtn");
+      btn.classList.add("copied");
+      btn.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="14" height="14"><polyline points="20 6 9 17 4 12"/></svg> Copied!`;
+      setTimeout(() => {
+        btn.classList.remove("copied");
+        btn.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy Text Quote`;
+      }, 2000);
+    });
+  }
+
+  /* ══════════════════════════════════════
+     CANVAS IMAGE GENERATOR
+  ══════════════════════════════════════ */
+  const STYLES = {
+    ocean:   { bg1:"#0B3D5C", bg2:"#0077B6", accent:"#FFD166", text:"#FFFFFF", sub:"rgba(255,255,255,0.7)", card:"rgba(255,255,255,0.1)", border:"rgba(255,255,255,0.2)", tag:"#00D4FF" },
+    tropical:{ bg1:"#C9951A", bg2:"#E8B84B", accent:"#0B3D5C", text:"#FFFFFF", sub:"rgba(255,255,255,0.75)", card:"rgba(255,255,255,0.15)", border:"rgba(255,255,255,0.25)", tag:"#fff" },
+    navy:    { bg1:"#071E2E", bg2:"#0D2A3D", accent:"#C9951A", text:"#FFFFFF", sub:"rgba(255,255,255,0.65)", card:"rgba(255,255,255,0.07)", border:"rgba(201,149,26,0.35)", tag:"#FFD166" },
+    sunset:  { bg1:"#C0392B", bg2:"#E05A2B", accent:"#FFD166", text:"#FFFFFF", sub:"rgba(255,255,255,0.75)", card:"rgba(255,255,255,0.12)", border:"rgba(255,255,255,0.2)", tag:"#FFF" },
+  };
+
+  window.generateImage = () => {
+    calc(); updateQuoteText();
+
+    const canvas = document.getElementById("quoteCanvas");
+    const ctx    = canvas.getContext("2d");
+    const W = 720, H = 960;
+    canvas.width = W; canvas.height = H;
+
+    const style   = STYLES[document.getElementById("imgStyle").value] || STYLES.ocean;
+    const agent   = document.getElementById("imgAgent").value   || "TourEase PH";
+    const contact = document.getElementById("imgContact").value || "0956-367-0965";
+    const fb      = document.getElementById("imgFacebook").value || "fb.com/TourEasePH";
+    const trip    = document.getElementById("cTripName").value  || "Philippine Adventure";
+    const df      = document.getElementById("cDateFrom").value;
+    const dt      = document.getElementById("cDateTo").value;
+    const pax     = state.pax;
+    const incls   = state.inclusions.length ? state.inclusions : ["Roundtrip Flights","Hotel Accommodation","Island Hopping","Transfers"];
+    const qId     = "TE-" + Math.random().toString(36).slice(2,6).toUpperCase();
+
+    /* ── Background gradient ── */
+    const grad = ctx.createLinearGradient(0, 0, 0, H);
+    grad.addColorStop(0, style.bg1);
+    grad.addColorStop(1, style.bg2);
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, W, H);
+
+    /* ── Decorative circles ── */
+    ctx.globalAlpha = 0.06;
+    ctx.beginPath(); ctx.arc(W - 80, 100, 180, 0, Math.PI * 2);
+    ctx.fillStyle = "#fff"; ctx.fill();
+    ctx.beginPath(); ctx.arc(60, H - 100, 220, 0, Math.PI * 2);
+    ctx.fillStyle = "#fff"; ctx.fill();
+    ctx.globalAlpha = 1;
+
+    /* helper: rounded rect */
+    function roundRect(x, y, w, h, r, fill, stroke) {
+      ctx.beginPath();
+      ctx.roundRect(x, y, w, h, r);
+      if (fill)   { ctx.fillStyle = fill;   ctx.fill(); }
+      if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = 1.5; ctx.stroke(); }
+    }
+
+    /* helper: wrapped text */
+    function wrapText(text, x, y, maxW, lineH) {
+      const words = text.split(" "); let line = ""; let cy = y;
+      for (let w of words) {
+        const test = line + w + " ";
+        if (ctx.measureText(test).width > maxW && line !== "") {
+          ctx.fillText(line.trim(), x, cy); line = w + " "; cy += lineH;
+        } else line = test;
+      }
+      ctx.fillText(line.trim(), x, cy);
+      return cy + lineH;
+    }
+
+    let y = 0;
+
+    /* ── TOP BAND — Logo area ── */
+    roundRect(0, 0, W, 110, [0,0,0,0], style.card, null);
+    // Logo circle
+    ctx.beginPath(); ctx.arc(60, 55, 30, 0, Math.PI * 2);
+    ctx.fillStyle = "rgba(255,255,255,0.15)"; ctx.fill();
+    ctx.strokeStyle = style.accent; ctx.lineWidth = 2.5; ctx.stroke();
+
+    // Load logo image into canvas
+    const logoImg = new Image();
+    logoImg.src = "logo.jpeg";
+    logoImg.onload = () => {
+      ctx.save();
+      ctx.beginPath(); ctx.arc(60, 55, 27, 0, Math.PI * 2); ctx.clip();
+      ctx.drawImage(logoImg, 33, 28, 54, 54);
+      ctx.restore();
+    };
+
+    // Brand name
+    ctx.font = "700 26px 'Cormorant Garamond', Georgia, serif";
+    ctx.fillStyle = style.text;
+    ctx.fillText("TourEase", 104, 48);
+    ctx.fillStyle = style.accent;
+    ctx.fillText(" PH", 104 + ctx.measureText("TourEase").width, 48);
+    ctx.font = "400 13px 'Plus Jakarta Sans', Arial, sans-serif";
+    ctx.fillStyle = style.sub;
+    ctx.fillText("Your trusted Philippine travel facilitator", 104, 70);
+
+    // QUOTE badge
+    roundRect(W - 130, 30, 110, 28, 6, style.accent, null);
+    ctx.font = "700 11px 'Plus Jakarta Sans', Arial, sans-serif";
+    ctx.fillStyle = style.bg1;
+    ctx.textAlign = "center";
+    ctx.fillText("OFFICIAL QUOTE", W - 75, 49);
+    ctx.textAlign = "left";
+
+    y = 130;
+
+    /* ── HERO — Trip title ── */
+    ctx.font = "700 38px 'Cormorant Garamond', Georgia, serif";
+    ctx.fillStyle = style.text;
+    ctx.textAlign = "center";
+    ctx.fillText(trip, W / 2, y);
+    y += 12;
+
+    // Dates & Pax pills
+    const dateStr = (df && dt) ? `${df} → ${dt}` : "Dates upon confirmation";
+    ctx.font = "500 15px 'Plus Jakarta Sans', Arial, sans-serif";
+    ctx.fillStyle = style.sub;
+    ctx.fillText(`${dateStr}  ·  ${pax} pax`, W / 2, y + 26);
+    y += 56;
+    ctx.textAlign = "left";
+
+    /* ── Gold divider line ── */
+    ctx.strokeStyle = style.accent;
+    ctx.lineWidth = 2;
+    ctx.globalAlpha = 0.5;
+    ctx.beginPath(); ctx.moveTo(40, y); ctx.lineTo(W - 40, y); ctx.stroke();
+    ctx.globalAlpha = 1;
+    y += 22;
+
+    /* ── WHAT'S INCLUDED section ── */
+    ctx.font = "700 13px 'Plus Jakarta Sans', Arial, sans-serif";
+    ctx.fillStyle = style.tag;
+    ctx.letterSpacing = "2px";
+    ctx.fillText("WHAT'S INCLUDED", 40, y);
+    ctx.letterSpacing = "0px";
+    y += 18;
+
+    // Two-column checklist
+    const colW = (W - 80) / 2;
+    incls.forEach((inc, i) => {
+      const col = i % 2;
+      const row = Math.floor(i / 2);
+      const ix = 40 + col * colW;
+      const iy = y + row * 30;
+      // Check circle
+      ctx.beginPath(); ctx.arc(ix + 10, iy, 9, 0, Math.PI * 2);
+      ctx.fillStyle = "rgba(255,255,255,0.12)"; ctx.fill();
+      ctx.strokeStyle = style.accent; ctx.lineWidth = 1.5; ctx.stroke();
+      // Checkmark
+      ctx.strokeStyle = style.accent; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(ix + 6, iy); ctx.lineTo(ix + 9, iy + 4); ctx.lineTo(ix + 15, iy - 4); ctx.stroke();
+      // Text
+      ctx.font = "500 13px 'Plus Jakarta Sans', Arial, sans-serif";
+      ctx.fillStyle = style.text;
+      ctx.fillText(inc, ix + 24, iy + 5);
+    });
+    y += Math.ceil(incls.length / 2) * 30 + 16;
+
+    /* ── Divider ── */
+    ctx.strokeStyle = "rgba(255,255,255,0.12)";
+    ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(40, y); ctx.lineTo(W - 40, y); ctx.stroke();
+    y += 22;
+
+    /* ── PRICE BREAKDOWN ── */
+    if (state.flightTotal > 0 || state.hotelTotal > 0) {
+      ctx.font = "700 13px 'Plus Jakarta Sans', Arial, sans-serif";
+      ctx.fillStyle = style.tag;
+      ctx.fillText("PRICE BREAKDOWN", 40, y);
+      y += 18;
+
+      const rows = [];
+      if (state.flightTotal > 0) rows.push(["✈️  Flights (incl. service fee)", fmt(state.flightTotal)]);
+      if (state.hotelTotal  > 0) rows.push(["🏨  Hotel (incl. VAT & fees)",    fmt(state.hotelTotal)]);
+
+      rows.forEach(([label, val]) => {
+        roundRect(40, y, W - 80, 36, 8, style.card, style.border);
+        ctx.font = "500 13px 'Plus Jakarta Sans', Arial, sans-serif";
+        ctx.fillStyle = style.sub;
+        ctx.fillText(label, 58, y + 23);
+        ctx.font = "700 14px 'Plus Jakarta Sans', Arial, sans-serif";
+        ctx.fillStyle = style.text;
+        ctx.textAlign = "right";
+        ctx.fillText(val, W - 58, y + 23);
+        ctx.textAlign = "left";
+        y += 44;
+      });
+      y += 8;
+    }
+
+    /* ── TOTAL PRICE — Hero box ── */
+    const totalBoxH = 110;
+    const tGrad = ctx.createLinearGradient(40, y, W - 40, y + totalBoxH);
+    tGrad.addColorStop(0, "rgba(255,255,255,0.14)");
+    tGrad.addColorStop(1, "rgba(255,255,255,0.06)");
+    roundRect(40, y, W - 80, totalBoxH, 14, tGrad, style.accent);
+
+    ctx.font = "700 12px 'Plus Jakarta Sans', Arial, sans-serif";
+    ctx.fillStyle = style.tag;
+    ctx.textAlign = "center";
+    ctx.letterSpacing = "3px";
+    ctx.fillText("YOUR TOTAL PRICE", W / 2, y + 28);
+    ctx.letterSpacing = "0px";
+
+    ctx.font = "800 52px 'Cormorant Garamond', Georgia, serif";
+    ctx.fillStyle = style.accent;
+    ctx.fillText(fmt(state.grand), W / 2, y + 80);
+
+    if (pax > 1) {
+      ctx.font = "500 13px 'Plus Jakarta Sans', Arial, sans-serif";
+      ctx.fillStyle = style.sub;
+      ctx.fillText(`${fmt(state.grand / pax)} per person`, W / 2, y + 98);
+    }
+    ctx.textAlign = "left";
+    y += totalBoxH + 18;
+
+    /* ── DP line ── */
+    if (state.grand > 0) {
+      roundRect(40, y, W - 80, 32, 8, "rgba(255,255,255,0.07)", "rgba(255,255,255,0.1)");
+      ctx.font = "600 13px 'Plus Jakarta Sans', Arial, sans-serif";
+      ctx.fillStyle = style.sub;
+      ctx.fillText("50% Downpayment to Confirm:", 58, y + 21);
+      ctx.font = "700 14px 'Plus Jakarta Sans', Arial, sans-serif";
+      ctx.fillStyle = style.text;
+      ctx.textAlign = "right";
+      ctx.fillText(fmt(state.grand * 0.5), W - 58, y + 21);
+      ctx.textAlign = "left";
+      y += 42;
+    }
+
+    /* ── Validity note ── */
+    ctx.font = "500 12px 'Plus Jakarta Sans', Arial, sans-serif";
+    ctx.fillStyle = style.sub;
+    ctx.textAlign = "center";
+    ctx.fillText(`⏰ Price valid for 24 hours  ·  Quote ID: ${qId}`, W / 2, y + 12);
+    ctx.textAlign = "left";
+    y += 30;
+
+    /* ── FOOTER ── */
+    roundRect(0, H - 90, W, 90, [0,0,0,0], "rgba(0,0,0,0.25)", null);
+    ctx.font = "700 14px 'Cormorant Garamond', Georgia, serif";
+    ctx.fillStyle = style.text;
+    ctx.textAlign = "center";
+    ctx.fillText(agent, W / 2, H - 60);
+    ctx.font = "400 12px 'Plus Jakarta Sans', Arial, sans-serif";
+    ctx.fillStyle = style.sub;
+    ctx.fillText(`📞 ${contact}  ·  📘 ${fb}`, W / 2, H - 40);
+    ctx.font = "400 11px 'Plus Jakarta Sans', Arial, sans-serif";
+    ctx.fillStyle = "rgba(255,255,255,0.3)";
+    ctx.fillText("toureaseph2026@gmail.com", W / 2, H - 20);
+    ctx.textAlign = "left";
+
+    /* ── Show canvas ── */
+    canvas.style.display = "block";
+    document.getElementById("canvasPlaceholder").style.display = "none";
+    document.getElementById("imgActions").style.display = "flex";
+  };
+
+  window.downloadImage = () => {
+    const canvas = document.getElementById("quoteCanvas");
+    const trip   = (document.getElementById("cTripName").value || "quote").replace(/\s+/g,"-").toLowerCase();
+    const a = document.createElement("a");
+    a.download = `tourease-quote-${trip}.png`;
+    a.href = canvas.toDataURL("image/png");
+    a.click();
+  };
+
+  /* ── Widget fallback detection ── */
+  setTimeout(() => {
+    ["FlightSearchWidget","HotelSearchWidget"].forEach((type, i) => {
+      const w = document.querySelector(`[data-skyscanner-widget="${type}"]`);
+      if (!w || (!w.children.length && !w.querySelector("iframe"))) {
+        document.getElementById(i === 0 ? "flightFallback" : "hotelFallback").style.display = "flex";
+      }
+    });
+  }, 4500);
+
+  /* ── Init ── */
+  calc();
+  </script>
+</body>
+</html>

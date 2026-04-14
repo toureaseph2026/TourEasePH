@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Bookings — TourEase Admin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/main.css"/>
+  <link rel="stylesheet" href="css/admin.css"/>
+</head>
+<body class="admin-body">
+
+  <nav class="admin-nav" id="adminNav"></nav>
+
+  <div class="admin-layout">
+
+    <div class="admin-page-header">
+      <div>
+        <h1>Bookings</h1>
+        <p id="bookingCount">Loading...</p>
+      </div>
+      <button class="btn btn-outline-dark" onclick="exportCSV()">⬇ Export CSV</button>
+    </div>
+
+    <!-- Filters -->
+    <div class="admin-filters">
+      <input type="text" id="searchInput" placeholder="🔍 Search name, email, package..."
+        oninput="filterBookings()" class="admin-search"/>
+      <select id="statusFilter" onchange="filterBookings()" class="filter-select">
+        <option value="all">All Status</option>
+        <option value="Pending">Pending</option>
+        <option value="Confirmed">Confirmed</option>
+        <option value="Paid">Paid</option>
+        <option value="Completed">Completed</option>
+        <option value="Cancelled">Cancelled</option>
+      </select>
+      <select id="destFilter" onchange="filterBookings()" class="filter-select">
+        <option value="all">All Destinations</option>
+      </select>
+    </div>
+
+    <!-- Table -->
+    <div class="admin-card">
+      <div class="table-wrap">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>Ref #</th>
+              <th>Customer</th>
+              <th>Package · Tier</th>
+              <th>Pax</th>
+              <th>Travel Date</th>
+              <th>Total</th>
+              <th>Payment</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="bookingsTableBody">
+            <tr><td colspan="9" class="table-loading">Loading bookings...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Booking Detail Modal -->
+  <div class="modal-overlay hidden" id="modalOverlay">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>Booking Details</h3>
+        <button class="modal-close" onclick="closeModal()">✕</button>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+      <div class="modal-footer">
+        <label class="modal-label">Update Status:</label>
+        <select id="modalStatusSelect" class="filter-select">
+          <option>Pending</option>
+          <option>Confirmed</option>
+          <option>Paid</option>
+          <option>Completed</option>
+          <option>Cancelled</option>
+        </select>
+        <button class="btn btn-primary" onclick="saveStatus()">Save</button>
+        <button class="btn btn-outline-dark" onclick="closeModal()">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { db }   from "./firebase/config.js";
+    import { collection, getDocs, doc, updateDoc, serverTimestamp }
+      from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+    import "./js/admin-shell.js";
+
+    let allBookings     = [];
+    let filteredBookings = [];
+    let activeBookingId  = null;
+
+    /* ── Load ── */
+    async function loadBookings() {
+      const snap  = await getDocs(collection(db, "bookings"));
+      allBookings = snap.docs.map(d => ({ id: d.id, ...d.data() }))
+        .sort((a,b) => (b.createdAt?.seconds||0) - (a.createdAt?.seconds||0));
+
+      filteredBookings = allBookings;
+      renderTable(allBookings);
+      document.getElementById("bookingCount").textContent =
+        `${allBookings.length} total booking${allBookings.length !== 1 ? "s" : ""}`;
+
+      // Populate dynamic destination filter
+      const destSel = document.getElementById("destFilter");
+      const locs = [...new Set(allBookings.map(b => b.location).filter(Boolean))];
+      locs.forEach(loc => {
+        const opt = document.createElement("option");
+        opt.value = loc; opt.textContent = loc;
+        destSel.appendChild(opt);
+      });
+    }
+
+    /* ── Render ── */
+    function renderTable(data) {
+      const tbody = document.getElementById("bookingsTableBody");
+      if (!data.length) {
+        tbody.innerHTML = `<tr><td colspan="9" class="table-empty">No bookings found.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = data.map(b => `
+        <tr>
+          <td><span class="ref-tag">${b.id.slice(0,8).toUpperCase()}</span></td>
+          <td>
+            <div class="customer-name">${b.name||"—"}</div>
+            <div class="customer-contact">${b.email||""}</div>
+            <div class="customer-contact">${b.contact||""}</div>
+          </td>
+          <td>
+            <div>${b.packageTitle||"—"}</div>
+            <div class="customer-contact">${b.tier||""} · ${b.location||""}</div>
+          </td>
+          <td>${b.pax||"—"}</td>
+          <td>${b.travelDate||"—"}</td>
+          <td class="price-cell">₱${(b.totalPrice||0).toLocaleString()}</td>
+          <td>${b.paymentMethod||"—"}</td>
+          <td><span class="status-badge status-${(b.status||"pending").toLowerCase()}">${b.status||"Pending"}</span></td>
+          <td>
+            <button class="btn-action" onclick="openModal('${b.id}')">View</button>
+          </td>
+        </tr>
+      `).join("");
+    }
+
+    /* ── Filter ── */
+    window.filterBookings = () => {
+      const search = document.getElementById("searchInput").value.toLowerCase();
+      const status = document.getElementById("statusFilter").value;
+      const dest   = document.getElementById("destFilter").value;
+
+      filteredBookings = allBookings.filter(b => {
+        const matchSearch = !search ||
+          (b.name||"").toLowerCase().includes(search) ||
+          (b.email||"").toLowerCase().includes(search) ||
+          (b.packageTitle||"").toLowerCase().includes(search);
+        const matchStatus = status === "all" || b.status === status;
+        const matchDest   = dest   === "all" || b.location === dest;
+        return matchSearch && matchStatus && matchDest;
+      });
+      renderTable(filteredBookings);
+    };
+
+    /* ── Modal ── */
+    window.openModal = (id) => {
+      const b = allBookings.find(b => b.id === id);
+      if (!b) return;
+      activeBookingId = id;
+
+      document.getElementById("modalBody").innerHTML = `
+        <div class="modal-grid">
+          <div class="modal-row"><span>Name</span><strong>${b.name}</strong></div>
+          <div class="modal-row"><span>Email</span><strong>${b.email}</strong></div>
+          <div class="modal-row"><span>Contact</span><strong>${b.contact}</strong></div>
+          <div class="modal-row"><span>Package</span><strong>${b.packageTitle}</strong></div>
+          <div class="modal-row"><span>Destination</span><strong>${b.location}</strong></div>
+          <div class="modal-row"><span>Tier</span><strong>${b.tier}</strong></div>
+          <div class="modal-row"><span>Pax</span><strong>${b.pax}</strong></div>
+          <div class="modal-row"><span>Travel Date</span><strong>${b.travelDate}</strong></div>
+          <div class="modal-row"><span>Unit Price</span><strong>₱${(b.unitPrice||0).toLocaleString()}</strong></div>
+          <div class="modal-row"><span>Total Price</span><strong class="price-cell">₱${(b.totalPrice||0).toLocaleString()}</strong></div>
+          <div class="modal-row"><span>Payment</span><strong>${b.paymentMethod}</strong></div>
+          <div class="modal-row"><span>Special Requests</span><strong>${b.specialRequests||"None"}</strong></div>
+        </div>
+      `;
+
+      const sel = document.getElementById("modalStatusSelect");
+      sel.value = b.status || "Pending";
+      document.getElementById("modalOverlay").classList.remove("hidden");
+    };
+
+    window.closeModal = () => {
+      document.getElementById("modalOverlay").classList.add("hidden");
+      activeBookingId = null;
+    };
+
+    window.saveStatus = async () => {
+      if (!activeBookingId) return;
+      const newStatus = document.getElementById("modalStatusSelect").value;
+      await updateDoc(doc(db, "bookings", activeBookingId), {
+        status: newStatus,
+        updatedAt: serverTimestamp()
+      });
+      const booking = allBookings.find(b => b.id === activeBookingId);
+      if (booking) booking.status = newStatus;
+      renderTable(filteredBookings);
+      closeModal();
+    };
+
+    /* ── Export CSV ── */
+    window.exportCSV = () => {
+      const headers = ["Ref","Name","Email","Contact","Package","Tier","Pax","Travel Date","Total","Payment","Status"];
+      const rows    = filteredBookings.map(b => [
+        b.id.slice(0,8).toUpperCase(), b.name, b.email, b.contact,
+        b.packageTitle, b.tier, b.pax, b.travelDate,
+        b.totalPrice, b.paymentMethod, b.status
+      ]);
+      const csv = [headers, ...rows].map(r => r.join(",")).join("\n");
+      const a   = document.createElement("a");
+      a.href    = "data:text/csv;charset=utf-8," + encodeURIComponent(csv);
+      a.download= `bookings-${new Date().toISOString().split("T")[0]}.csv`;
+      a.click();
+    };
+
+    loadBookings();
+  </script>
+</body>
+</html>

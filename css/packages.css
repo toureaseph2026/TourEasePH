@@ -1,0 +1,137 @@
+/* ============================================================
+   TOUREASE PH — packages.css
+   Packages page: hero, filters, results meta, empty state
+   ============================================================ */
+
+/* ── Page Hero ── */
+.page-hero {
+  min-height: clamp(240px, 35vw, 320px);
+  background:
+    linear-gradient(135deg, rgba(0,119,182,0.82) 0%, rgba(13,27,42,0.92) 100%),
+    url('https://images.unsplash.com/photo-1469474968028-56623f02e42e?w=1400&q=80') center/cover no-repeat;
+  display: flex;
+  align-items: flex-end;
+  padding: clamp(90px, 14vw, 140px) clamp(16px, 4vw, 40px) clamp(32px, 5vw, 52px);
+  margin-top: 0;
+}
+.page-hero-content { color: var(--white); max-width: var(--max-width); margin: 0 auto; width: 100%; }
+.page-hero-content h1 { font-size: clamp(2rem, 5vw, 3.2rem); margin: 10px 0 8px; }
+.page-hero-content p  { color: rgba(255,255,255,0.72); font-size: 1.05rem; }
+
+/* ── Filters Bar ── */
+.filters-bar {
+  position: sticky;
+  top: 68px;
+  z-index: 50;
+  background: var(--white);
+  border-bottom: 1px solid #e8ecf0;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+}
+.filters-inner {
+  max-width: var(--max-width);
+  margin: 0 auto;
+  padding: 14px 24px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 20px;
+}
+.filter-group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.filter-group--right { margin-left: auto; }
+.filter-label {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--gray);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+}
+
+/* ── Filter Pills ── */
+.filter-pills { display: flex; gap: 6px; flex-wrap: wrap; }
+.pill {
+  padding: 6px 16px;
+  border-radius: 99px;
+  border: 1.5px solid #d8dde3;
+  background: transparent;
+  font-family: var(--font-body);
+  font-size: 0.85rem;
+  font-weight: 500;
+  cursor: pointer;
+  color: var(--text);
+  transition: all var(--transition);
+}
+.pill:hover { border-color: var(--ocean); color: var(--ocean); }
+.pill.active {
+  background: var(--ocean);
+  border-color: var(--ocean);
+  color: var(--white);
+}
+
+/* ── Sort Select ── */
+.filter-select {
+  padding: 7px 14px;
+  border: 1.5px solid #d8dde3;
+  border-radius: 8px;
+  font-family: var(--font-body);
+  font-size: 0.88rem;
+  color: var(--text);
+  background: var(--white);
+  cursor: pointer;
+  outline: none;
+  transition: border-color var(--transition);
+}
+.filter-select:focus { border-color: var(--ocean); }
+
+/* ── Results Meta ── */
+.packages-main {
+  max-width: var(--max-width);
+  margin: 0 auto;
+  padding: 36px 24px 80px;
+}
+.results-meta {
+  margin-bottom: 20px;
+  font-size: 0.88rem;
+  color: var(--gray);
+  font-weight: 500;
+}
+
+/* ── Empty State ── */
+.empty-state {
+  text-align: center;
+  padding: 80px 24px;
+  color: var(--gray);
+}
+.empty-icon { font-size: 3.5rem; margin-bottom: 16px; }
+.empty-state h3 { font-family: var(--font-display); color: var(--text); margin-bottom: 8px; }
+.empty-state p  { margin-bottom: 24px; }
+
+/* ── Nav active state ── */
+.nav-links a.active { color: var(--sand); }
+
+/* ── Skeleton loader ── */
+.pkg-card.skeleton .pkg-card-img,
+.pkg-card.skeleton .pkg-card-img-placeholder {
+  background: linear-gradient(90deg, #e8ecf0 25%, #f4f7fa 50%, #e8ecf0 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s infinite;
+}
+@keyframes shimmer {
+  0%   { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+/* ── Responsive ── */
+@media (max-width: 900px) {
+  .filter-group--right { margin-left: 0; }
+  .package-grid { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 560px) {
+  .package-grid { grid-template-columns: 1fr; }
+  .page-hero { padding: 90px 20px 36px; }
+}

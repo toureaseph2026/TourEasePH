@@ -1,0 +1,203 @@
+/* ============================================================
+   TOUREASE PH — components.css
+   Reusable UI: buttons, cards, badges, package cards, review cards
+   ============================================================ */
+
+/* ── Buttons ── */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 28px;
+  border-radius: 99px;
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: 0.95rem;
+  cursor: pointer;
+  transition: all var(--transition);
+  border: 2px solid transparent;
+  white-space: nowrap;
+}
+.btn-primary {
+  background: var(--coral);
+  color: var(--white);
+  border-color: var(--coral);
+}
+.btn-primary:hover {
+  background: #d4531a;
+  border-color: #d4531a;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(244,99,30,0.4);
+}
+.btn-outline {
+  background: transparent;
+  color: var(--white);
+  border-color: rgba(255,255,255,0.5);
+}
+.btn-outline:hover {
+  background: rgba(255,255,255,0.1);
+  border-color: var(--white);
+}
+.btn-lg { padding: 16px 36px; font-size: 1.05rem; }
+
+/* ── Package Grid ── */
+.package-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+}
+
+/* ── Package Card ── */
+.pkg-card {
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  background: var(--white);
+  box-shadow: var(--shadow);
+  transition: transform var(--transition), box-shadow var(--transition);
+  display: flex;
+  flex-direction: column;
+}
+.pkg-card:hover {
+  transform: translateY(-6px);
+  box-shadow: var(--shadow-lg);
+}
+.pkg-card-img {
+  width: 100%;
+  height: 200px;
+  object-fit: cover;
+  display: block;
+}
+.pkg-card-img-placeholder {
+  width: 100%;
+  height: 200px;
+  background: linear-gradient(135deg, var(--ocean), var(--sky));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 3rem;
+}
+.pkg-card-body {
+  padding: 20px;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+.pkg-card-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+.pkg-badge {
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  padding: 3px 10px;
+  border-radius: 99px;
+}
+.badge-premium  { background: rgba(255,183,3,0.15); color: #b07d00; }
+.badge-standard { background: rgba(0,119,182,0.12); color: var(--ocean); }
+.badge-budget   { background: rgba(0,180,0,0.1);    color: #1a7a1a; }
+.pkg-duration   { font-size: 0.82rem; color: var(--gray); font-weight: 500; }
+.pkg-card-title { font-family: var(--font-display); font-size: 1.15rem; font-weight: 700; margin-bottom: 6px; }
+.pkg-card-loc   { font-size: 0.85rem; color: var(--gray); margin-bottom: 12px; }
+.pkg-card-desc  { font-size: 0.9rem; color: #4a5568; line-height: 1.55; flex: 1; }
+.pkg-card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid #eef0f3;
+}
+.pkg-price {
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: var(--coral);
+}
+.pkg-price span {
+  font-family: var(--font-body);
+  font-size: 0.75rem;
+  color: var(--gray);
+  font-weight: 400;
+  display: block;
+}
+.pkg-card-footer .btn {
+  padding: 9px 20px;
+  font-size: 0.875rem;
+}
+
+/* ── Review Card ── */
+.review-card {
+  background: var(--white);
+  border-radius: var(--radius);
+  padding: 24px;
+  box-shadow: var(--shadow);
+  border: 1px solid #eef1f5;
+  transition: transform var(--transition);
+}
+.review-card:hover { transform: translateY(-4px); }
+.review-stars { color: var(--sand); font-size: 1rem; margin-bottom: 12px; }
+.review-text {
+  font-size: 0.92rem;
+  color: #4a5568;
+  line-height: 1.65;
+  margin-bottom: 16px;
+  font-style: italic;
+}
+.review-author {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.review-avatar {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--ocean), var(--sky));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--white);
+  font-weight: 700;
+  font-size: 0.9rem;
+  flex-shrink: 0;
+}
+.review-name  { font-weight: 600; font-size: 0.9rem; }
+.review-dest  { font-size: 0.78rem; color: var(--gray); }
+
+/* ── Highlight Tags (inclusions preview) ── */
+.pkg-highlights {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 12px 0 4px;
+}
+.highlight-tag {
+  font-size: 0.75rem;
+  font-weight: 500;
+  background: rgba(0,119,182,0.07);
+  color: var(--ocean);
+  padding: 3px 10px;
+  border-radius: 99px;
+  border: 1px solid rgba(0,119,182,0.15);
+}
+
+/* ── Featured badge on card ── */
+.pkg-card.featured { position: relative; }
+.pkg-card.featured::before {
+  content: '⭐ Featured';
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  background: var(--sand);
+  color: var(--dark);
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 99px;
+  z-index: 2;
+}

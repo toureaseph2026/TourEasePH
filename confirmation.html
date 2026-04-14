@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Booking Confirmed — TourEase PH</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/main.css"/>
+  <link rel="stylesheet" href="css/components.css"/>
+</head>
+<body class="confirm-body">
+
+  <nav class="navbar">
+    <a href="index.html" class="logo"><img src="logo.jpeg" alt="TourEase PH" class="logo-img"><span class="logo-text">TourEase <em>PH</em></span></a>
+    <ul class="nav-links">
+      <li><a href="packages.html">Packages</a></li>
+      <li><a href="activities.html">Activities</a></li>
+      <li><a href="airfare.html">Airfare</a></li>
+    </ul>
+    <a href="booking.html" class="btn btn-primary">Book Now</a>
+  </nav>
+
+  <div class="confirm-wrap">
+    <div class="confirm-card">
+      <div class="confirm-icon">🎉</div>
+      <h1>Booking Received!</h1>
+      <p>Thank you, <strong id="confirmName"></strong>! Your booking for
+         <strong id="confirmPkg"></strong> has been submitted.</p>
+      <div class="confirm-ref" id="confirmRef">TE-XXXXXX</div>
+      <p>Save your reference number. We will contact you within <strong>24 hours</strong> to confirm.</p>
+      <div class="confirm-steps">
+        <h3>📋 What Happens Next:</h3>
+        <div class="confirm-step-item">✅ <span>We review your booking details</span></div>
+        <div class="confirm-step-item">📞 <span>We call/message you to confirm payment</span></div>
+        <div class="confirm-step-item">💳 <span>You send 50% downpayment via GCash or BDO</span></div>
+        <div class="confirm-step-item">✈️ <span>We book your hotel, flights and tours</span></div>
+        <div class="confirm-step-item">📧 <span>We send your full itinerary and vouchers</span></div>
+      </div>
+      <p>Questions? <strong>📞 0956-367-0965 · 0949-145-4491</strong></p>
+      <div class="confirm-actions">
+        <a href="packages.html" class="btn btn-outline" style="color:var(--dark);border-color:#d0d5dc;">Browse More Packages</a>
+        <a href="index.html" class="btn btn-primary">Back to Home</a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const p = new URLSearchParams(location.search);
+    document.getElementById("confirmRef").textContent  = p.get("ref")  || "TE-PENDING";
+    document.getElementById("confirmName").textContent = p.get("name") || "there";
+    document.getElementById("confirmPkg").textContent  = p.get("pkg")  || "your selected package";
+  </script>
+  <script src="js/animations.js"></script>
+</body>
+</html>

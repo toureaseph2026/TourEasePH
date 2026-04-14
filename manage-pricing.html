@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Manage Pricing — TourEase Admin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/main.css"/>
+  <link rel="stylesheet" href="css/admin.css"/>
+</head>
+<body class="admin-body">
+
+  <nav class="admin-nav" id="adminNav"></nav>
+
+  <div class="admin-layout">
+
+    <div class="admin-page-header">
+      <div>
+        <h1>Manage Pricing</h1>
+        <p>Update tier prices for each package</p>
+      </div>
+      <span class="save-feedback hidden" id="globalFeedback">✅ Prices saved!</span>
+    </div>
+
+    <div id="pricingPanels">
+      <p class="table-loading">Loading packages...</p>
+    </div>
+
+  </div>
+
+  <script src="js/data.js"></script>
+  <script type="module">
+    import { db } from "./firebase/config.js";
+    import { collection, getDocs, doc, updateDoc, serverTimestamp }
+      from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+    import "./js/admin-shell.js";
+
+    let packages = [];
+
+    async function loadPricing() {
+      const snap = await getDocs(collection(db, "packages"));
+      packages   = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+
+      // Auto-seed from data.js if empty
+      if (packages.length === 0 && typeof PACKAGES !== "undefined" && PACKAGES.length > 0) {
+        const { doc: docRef, setDoc } =
+          await import("https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js");
+        for (const p of PACKAGES) {
+          const slug = p.slug || p.title.toLowerCase().replace(/\s+/g,"-").replace(/[^a-z0-9-]/g,"");
+          await setDoc(docRef(db, "packages", slug), {
+            title: p.title, slug,
+            location: p.location||"", duration: p.duration||"",
+            category: p.category||"Standard", overview: p.overview||"",
+            highlights: p.highlights||"", cover: p.cover||"",
+            notes: p.notes||"", inclusions: p.inclusions||[],
+            exclusions: p.exclusions||[], pricing: p.pricing||[],
+            featured: p.featured??true, active: true,
+            basePrice: Math.min(...(p.pricing||[{price:0}]).map(t=>t.price)),
+          });
+        }
+        const snap2 = await getDocs(collection(db, "packages"));
+        packages    = snap2.docs.map(d => ({ id: d.id, ...d.data() }));
+      }
+
+      renderPanels();
+    }
+
+    function renderPanels() {
+      document.getElementById("pricingPanels").innerHTML = packages.map(p => `
+        <div class="admin-card" style="margin-bottom:16px">
+          <div class="admin-card-header">
+            <div>
+              <h2 style="font-size:1.05rem">${p.title}</h2>
+              <span style="font-size:.82rem;color:var(--gray)">📍 ${p.location} · ${p.duration}</span>
+            </div>
+            <button class="btn btn-primary" style="padding:8px 18px;font-size:.85rem"
+              onclick="savePricing('${p.id}')">Save Prices</button>
+          </div>
+          <div style="padding:20px">
+            <div id="tiers-${p.id}">
+              ${(p.pricing || []).map((t, i) => `
+                <div class="pricing-edit-row">
+                  <span class="pkg-badge badge-${t.tier.toLowerCase()}" style="min-width:90px;text-align:center">${t.tier}</span>
+                  <div class="form-group" style="margin:0;flex:1">
+                    <label style="font-size:.75rem">Price (₱ / pax)</label>
+                    <input type="number" id="price-${p.id}-${i}" value="${t.price}" min="0" step="100" style="max-width:160px"/>
+                  </div>
+                  <div class="form-group" style="margin:0;flex:2">
+                    <label style="font-size:.75rem">Description</label>
+                    <input type="text" id="desc-${p.id}-${i}" value="${t.desc || ""}"/>
+                  </div>
+                </div>
+              `).join("")}
+            </div>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    window.savePricing = async (pkgId) => {
+      const pkg = packages.find(p => p.id === pkgId);
+      if (!pkg) return;
+      const updated = pkg.pricing.map((t, i) => ({
+        tier:  t.tier,
+        price: parseInt(document.getElementById(`price-${pkgId}-${i}`).value) || 0,
+        desc:  document.getElementById(`desc-${pkgId}-${i}`).value.trim(),
+      }));
+      await updateDoc(doc(db, "packages", pkgId), {
+        pricing:   updated,
+        basePrice: Math.min(...updated.map(t => t.price)),
+        updatedAt: serverTimestamp(),
+      });
+      pkg.pricing = updated;
+      const fb = document.getElementById("globalFeedback");
+      fb.classList.remove("hidden");
+      setTimeout(() => fb.classList.add("hidden"), 2500);
+    };
+
+    loadPricing();
+  </script>
+</body>
+</html>

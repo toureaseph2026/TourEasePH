@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Manage Packages — TourEase Admin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/main.css"/>
+  <link rel="stylesheet" href="css/admin.css"/>
+</head>
+<body class="admin-body">
+
+  <nav class="admin-nav" id="adminNav"></nav>
+
+  <div class="admin-layout">
+
+    <div class="admin-page-header">
+      <div>
+        <h1>Manage Packages</h1>
+        <p>Add, edit or deactivate tour packages</p>
+      </div>
+      <button class="btn btn-primary" onclick="openPackageModal()">+ Add New Package</button>
+    </div>
+
+    <!-- Package Cards Grid -->
+    <div class="pkg-admin-grid" id="pkgAdminGrid">
+      <div class="table-loading">Loading packages...</div>
+    </div>
+
+  </div>
+
+  <!-- Add / Edit Package Modal -->
+  <div class="modal-overlay hidden" id="pkgModalOverlay">
+    <div class="modal modal-lg">
+      <div class="modal-header">
+        <h3 id="pkgModalTitle">Add New Package</h3>
+        <button class="modal-close" onclick="closePkgModal()">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-row">
+          <div class="form-group">
+            <label>Package Title <span class="req">*</span></label>
+            <input type="text" id="pkgTitle" placeholder="e.g. Palawan Paradise Escape"/>
+          </div>
+          <div class="form-group">
+            <label>Location <span class="req">*</span></label>
+            <input type="text" id="pkgLocation" placeholder="e.g. Palawan, Boracay, Siargao..."/>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Duration</label>
+            <input type="text" id="pkgDuration" placeholder="e.g. 3D2N"/>
+          </div>
+          <div class="form-group">
+            <label>Category</label>
+            <select id="pkgCategory">
+              <option value="Budget">Budget</option>
+              <option value="Standard">Standard</option>
+              <option value="Premium">Premium</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Overview <span class="req">*</span></label>
+          <textarea id="pkgOverview" rows="2" placeholder="Short description shown on cards..."></textarea>
+        </div>
+        <div class="form-group">
+          <label>Highlights</label>
+          <input type="text" id="pkgHighlights" placeholder="e.g. Island hopping, lagoons, snorkeling"/>
+        </div>
+        <div class="form-group">
+          <label>Cover Image URL</label>
+          <input type="text" id="pkgCover" placeholder="https://..."/>
+        </div>
+        <div class="form-group">
+          <label>Notes</label>
+          <input type="text" id="pkgNotes" placeholder="e.g. Bring sunscreen and swimwear."/>
+        </div>
+
+        <!-- Inclusions -->
+        <div class="form-group">
+          <label>Inclusions (one per line)</label>
+          <textarea id="pkgInclusions" rows="3" placeholder="Hotel Stay&#10;Island Tour&#10;Breakfast"></textarea>
+        </div>
+        <div class="form-group">
+          <label>Exclusions (one per line)</label>
+          <textarea id="pkgExclusions" rows="2" placeholder="Airfare&#10;Airport transfers"></textarea>
+        </div>
+
+        <!-- Pricing Tiers -->
+        <div class="form-section-title" style="margin-top:8px">💰 Pricing Tiers</div>
+        <div id="tiersEditor">
+          <!-- Rendered by JS -->
+        </div>
+        <button type="button" class="btn btn-outline-dark" style="margin-top:8px; font-size:0.85rem"
+          onclick="addTierRow()">+ Add Tier</button>
+
+        <div class="form-row" style="margin-top:16px">
+          <div class="form-group">
+            <label>Featured?</label>
+            <select id="pkgFeatured">
+              <option value="true">Yes — show on homepage</option>
+              <option value="false">No</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Active?</label>
+            <select id="pkgActive">
+              <option value="true">Active — visible on site</option>
+              <option value="false">Hidden</option>
+            </select>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-primary" onclick="savePackage()">Save Package</button>
+        <button class="btn btn-outline-dark" onclick="closePkgModal()">Cancel</button>
+        <span class="save-feedback hidden" id="saveFeedback">✅ Saved!</span>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/data.js"></script>
+  <script type="module">
+    import { db }   from "./firebase/config.js";
+    import { collection, getDocs, doc, setDoc, updateDoc, deleteDoc, serverTimestamp }
+      from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+    import "./js/admin-shell.js";
+
+    let allPackages  = [];
+    let editingSlug  = null;
+
+    /* ── Load packages ── */
+    async function loadPackages() {
+      const snap  = await getDocs(collection(db, "packages"));
+      allPackages = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+
+      // Auto-seed from data.js PACKAGES if Firestore is empty
+      if (allPackages.length === 0 && typeof PACKAGES !== "undefined" && PACKAGES.length > 0) {
+        const { doc: docRef, setDoc } =
+          await import("https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js");
+        for (const p of PACKAGES) {
+          const slug = p.slug || p.title.toLowerCase().replace(/\s+/g,"-").replace(/[^a-z0-9-]/g,"");
+          await setDoc(docRef(db, "packages", slug), {
+            title: p.title, slug,
+            location: p.location||"", duration: p.duration||"",
+            category: p.category||"Standard", overview: p.overview||"",
+            highlights: p.highlights||"", cover: p.cover||"",
+            notes: p.notes||"", inclusions: p.inclusions||[],
+            exclusions: p.exclusions||[], pricing: p.pricing||[],
+            featured: p.featured??true, active: true,
+            basePrice: Math.min(...(p.pricing||[{price:0}]).map(t=>t.price)),
+          });
+        }
+        const snap2 = await getDocs(collection(db, "packages"));
+        allPackages  = snap2.docs.map(d => ({ id: d.id, ...d.data() }));
+      }
+
+      renderGrid();
+    }
+
+    function renderGrid() {
+      const grid = document.getElementById("pkgAdminGrid");
+      if (!allPackages.length) {
+        grid.innerHTML = `<p style="color:var(--gray)">No packages yet. Click "Add New Package".</p>`;
+        return;
+      }
+      grid.innerHTML = allPackages.map(p => `
+        <div class="pkg-admin-card ${!p.active ? 'pkg-inactive' : ''}">
+          <div class="pkg-admin-img" style="background-image:url('${p.cover||''}')">
+            ${p.featured ? '<span class="admin-badge-featured">⭐ Featured</span>' : ''}
+            ${!p.active  ? '<span class="admin-badge-hidden">Hidden</span>' : ''}
+          </div>
+          <div class="pkg-admin-body">
+            <div class="pkg-admin-meta">
+              <span class="pkg-badge badge-${(p.category||'standard').toLowerCase()}">${p.category}</span>
+              <span style="font-size:0.8rem;color:var(--gray)">${p.duration}</span>
+            </div>
+            <div class="pkg-admin-title">${p.title}</div>
+            <div class="pkg-admin-loc">📍 ${p.location}</div>
+            <div class="pkg-admin-price">
+              from ₱${Math.min(...(p.pricing||[{price:0}]).map(t=>t.price)).toLocaleString()}
+            </div>
+            <div class="pkg-admin-actions">
+              <button class="btn-action" onclick="openPackageModal('${p.id}')">✏️ Edit</button>
+              <button class="btn-action btn-action--danger" onclick="deletePackage('${p.id}','${p.title}')">🗑 Delete</button>
+            </div>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    /* ── Modal open ── */
+    window.openPackageModal = (id) => {
+      editingSlug = id || null;
+      const p     = id ? allPackages.find(x => x.id === id) : null;
+
+      document.getElementById("pkgModalTitle").textContent = p ? "Edit Package" : "Add New Package";
+      document.getElementById("pkgTitle").value       = p?.title       || "";
+      document.getElementById("pkgLocation").value    = p?.location    || "Palawan";
+      document.getElementById("pkgDuration").value    = p?.duration    || "";
+      document.getElementById("pkgCategory").value    = p?.category    || "Standard";
+      document.getElementById("pkgOverview").value    = p?.overview    || "";
+      document.getElementById("pkgHighlights").value  = p?.highlights  || "";
+      document.getElementById("pkgCover").value       = p?.cover       || "";
+      document.getElementById("pkgNotes").value       = p?.notes       || "";
+      document.getElementById("pkgInclusions").value  = (p?.inclusions || []).join("\n");
+      document.getElementById("pkgExclusions").value  = (p?.exclusions || []).join("\n");
+      document.getElementById("pkgFeatured").value    = String(p?.featured ?? true);
+      document.getElementById("pkgActive").value      = String(p?.active   ?? true);
+
+      renderTierRows(p?.pricing || [{ tier: "Standard", price: 0, desc: "" }]);
+      document.getElementById("pkgModalOverlay").classList.remove("hidden");
+    };
+
+    window.closePkgModal = () => {
+      document.getElementById("pkgModalOverlay").classList.add("hidden");
+      editingSlug = null;
+    };
+
+    /* ── Tier rows ── */
+    function renderTierRows(tiers) {
+      document.getElementById("tiersEditor").innerHTML = tiers.map((t, i) => `
+        <div class="tier-row" id="tierRow${i}">
+          <select class="filter-select tier-name-sel">
+            ${["Budget","Standard","Premium"].map(n =>
+              `<option ${t.tier===n?"selected":""}>${n}</option>`).join("")}
+          </select>
+          <input type="number" class="tier-price-inp" placeholder="Price (₱)" value="${t.price||""}"/>
+          <input type="text"   class="tier-desc-inp"  placeholder="Description" value="${t.desc||""}"/>
+          <button type="button" class="btn-remove-tier" onclick="removeTierRow(${i})">✕</button>
+        </div>
+      `).join("");
+    }
+
+    window.addTierRow = () => {
+      const rows = document.querySelectorAll(".tier-row");
+      const i    = rows.length;
+      const div  = document.createElement("div");
+      div.className = "tier-row";
+      div.id        = `tierRow${i}`;
+      div.innerHTML = `
+        <select class="filter-select tier-name-sel">
+          <option>Budget</option><option selected>Standard</option><option>Premium</option>
+        </select>
+        <input type="number" class="tier-price-inp" placeholder="Price (₱)"/>
+        <input type="text"   class="tier-desc-inp"  placeholder="Description"/>
+        <button type="button" class="btn-remove-tier" onclick="removeTierRow(${i})">✕</button>
+      `;
+      document.getElementById("tiersEditor").appendChild(div);
+    };
+
+    window.removeTierRow = (i) => {
+      document.getElementById(`tierRow${i}`)?.remove();
+    };
+
+    function collectTiers() {
+      return [...document.querySelectorAll(".tier-row")].map(row => ({
+        tier:  row.querySelector(".tier-name-sel").value,
+        price: parseInt(row.querySelector(".tier-price-inp").value) || 0,
+        desc:  row.querySelector(".tier-desc-inp").value.trim(),
+      }));
+    }
+
+    /* ── Save ── */
+    window.savePackage = async () => {
+      const title = document.getElementById("pkgTitle").value.trim();
+      if (!title) { alert("Package title is required."); return; }
+
+      const slug = editingSlug || title.toLowerCase().replace(/\s+/g, "-").replace(/[^a-z0-9-]/g,"");
+      const data = {
+        title,
+        slug,
+        location:   document.getElementById("pkgLocation").value,
+        duration:   document.getElementById("pkgDuration").value.trim(),
+        category:   document.getElementById("pkgCategory").value,
+        overview:   document.getElementById("pkgOverview").value.trim(),
+        highlights: document.getElementById("pkgHighlights").value.trim(),
+        cover:      document.getElementById("pkgCover").value.trim(),
+        notes:      document.getElementById("pkgNotes").value.trim(),
+        inclusions: document.getElementById("pkgInclusions").value.split("\n").map(s=>s.trim()).filter(Boolean),
+        exclusions: document.getElementById("pkgExclusions").value.split("\n").map(s=>s.trim()).filter(Boolean),
+        pricing:    collectTiers(),
+        featured:   document.getElementById("pkgFeatured").value === "true",
+        active:     document.getElementById("pkgActive").value   === "true",
+        basePrice:  Math.min(...collectTiers().map(t=>t.price)),
+        updatedAt:  serverTimestamp(),
+      };
+
+      await setDoc(doc(db, "packages", slug), data, { merge: true });
+
+      document.getElementById("saveFeedback").classList.remove("hidden");
+      setTimeout(() => document.getElementById("saveFeedback").classList.add("hidden"), 2000);
+
+      await loadPackages();
+      closePkgModal();
+    };
+
+    /* ── Delete ── */
+    window.deletePackage = async (id, title) => {
+      if (!confirm(`Delete "${title}"? This cannot be undone.`)) return;
+      await deleteDoc(doc(db, "packages", id));
+      await loadPackages();
+    };
+
+    loadPackages();
+  </script>
+</body>
+</html>

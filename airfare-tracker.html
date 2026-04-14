@@ -1,0 +1,877 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Airfare Tracker — TourEase Admin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/main.css"/>
+  <link rel="stylesheet" href="css/admin.css"/>
+  <style>
+    /* ═══════════════════════════════════════════════
+       AIRFARE TRACKER — Page Styles
+       Navy-deep dark mode, gold accents
+    ═══════════════════════════════════════════════ */
+    :root {
+      --at-navy:    #071E2E;
+      --at-panel:   #0D2A3D;
+      --at-card:    #112D42;
+      --at-border:  rgba(201,149,26,0.15);
+      --at-gold:    #C9951A;
+      --at-gold-lt: #FFD166;
+      --at-teal:    #00A8CC;
+      --at-sky:     #0077B6;
+      --at-text:    rgba(255,255,255,0.88);
+      --at-muted:   rgba(255,255,255,0.45);
+      --at-green:   #22c55e;
+      --at-red:     #f87171;
+    }
+
+    .airfare-body { background: var(--at-navy); }
+
+    /* ── Page Header ── */
+    .at-page-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 28px;
+    }
+    .at-page-header h1 {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: clamp(1.6rem, 3vw, 2.1rem);
+      color: var(--at-text);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .at-page-header h1 span { color: var(--at-gold-lt); }
+    .at-page-header p {
+      font-size: 0.85rem;
+      color: var(--at-muted);
+      margin-top: 4px;
+    }
+    .at-live-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: rgba(34,197,94,0.12);
+      border: 1px solid rgba(34,197,94,0.3);
+      color: var(--at-green);
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      padding: 5px 12px;
+      border-radius: 99px;
+    }
+    .at-live-dot {
+      width: 7px; height: 7px;
+      border-radius: 50%;
+      background: var(--at-green);
+      animation: livePulse 1.8s ease-in-out infinite;
+    }
+    @keyframes livePulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50%       { opacity: 0.4; transform: scale(0.7); }
+    }
+
+    /* ── Main Grid ── */
+    .at-grid {
+      display: grid;
+      grid-template-columns: 1fr 340px;
+      gap: 20px;
+      align-items: start;
+    }
+    @media (max-width: 1024px) {
+      .at-grid { grid-template-columns: 1fr; }
+    }
+
+    /* ── Card Base ── */
+    .at-card {
+      background: var(--at-card);
+      border: 1px solid var(--at-border);
+      border-radius: 18px;
+      overflow: hidden;
+    }
+    .at-card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--at-border);
+      gap: 10px;
+    }
+    .at-card-title {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--at-text);
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+    .at-card-title svg { color: var(--at-gold); flex-shrink: 0; }
+    .at-card-sub {
+      font-size: 0.72rem;
+      color: var(--at-muted);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+
+    /* ── Quick Routes ── */
+    .at-routes-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(min(180px,100%), 1fr));
+      gap: 10px;
+      padding: 16px;
+    }
+    .at-route-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 6px;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 12px;
+      padding: 14px 14px 12px;
+      cursor: pointer;
+      transition: all 0.25s ease;
+      text-align: left;
+      color: var(--at-text);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      text-decoration: none;
+      position: relative;
+      overflow: hidden;
+    }
+    .at-route-btn::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(0,119,182,0.15), transparent);
+      opacity: 0;
+      transition: opacity 0.25s ease;
+    }
+    .at-route-btn:hover {
+      border-color: var(--at-gold);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+    }
+    .at-route-btn:hover::before { opacity: 1; }
+    .at-route-top {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.95rem;
+      font-weight: 700;
+    }
+    .at-route-iata {
+      background: rgba(201,149,26,0.15);
+      color: var(--at-gold-lt);
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 5px;
+      letter-spacing: 0.05em;
+    }
+    .at-route-arrow {
+      color: var(--at-muted);
+      font-size: 0.75rem;
+    }
+    .at-route-name { font-size: 0.78rem; color: var(--at-muted); }
+    .at-route-open {
+      margin-left: auto;
+      align-self: flex-end;
+      font-size: 0.68rem;
+      color: var(--at-teal);
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* ── Skyscanner Widget Container ── */
+    .at-widget-wrap {
+      padding: 16px;
+      min-height: 300px;
+    }
+    .at-widget-wrap iframe,
+    .at-widget-wrap [data-skyscanner-widget] {
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    /* Fallback message if widget doesn't load */
+    .at-widget-fallback {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      padding: 40px 20px;
+      text-align: center;
+      color: var(--at-muted);
+      border: 1.5px dashed rgba(255,255,255,0.1);
+      border-radius: 12px;
+      min-height: 220px;
+    }
+    .at-widget-fallback svg { color: var(--at-gold); opacity: 0.6; }
+    .at-widget-fallback p { font-size: 0.88rem; line-height: 1.6; }
+    .at-widget-fallback a {
+      color: var(--at-teal);
+      font-weight: 600;
+      font-size: 0.85rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .at-widget-fallback a:hover { color: var(--at-gold-lt); }
+
+    /* ── Markup Calculator ── */
+    .at-calc-body { padding: 18px; }
+    .at-calc-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--at-muted);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      margin-bottom: 7px;
+    }
+    .at-input-wrap {
+      position: relative;
+      margin-bottom: 14px;
+    }
+    .at-input-prefix {
+      position: absolute;
+      left: 12px; top: 50%;
+      transform: translateY(-50%);
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--at-gold);
+      pointer-events: none;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+    .at-input {
+      width: 100%;
+      padding: 11px 12px 11px 30px;
+      background: rgba(255,255,255,0.06);
+      border: 1.5px solid rgba(255,255,255,0.1);
+      border-radius: 10px;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--at-text);
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .at-input:focus {
+      border-color: var(--at-gold);
+      box-shadow: 0 0 0 3px rgba(201,149,26,0.12);
+    }
+    .at-input::placeholder { color: rgba(255,255,255,0.2); font-weight: 400; }
+
+    /* Markup slider */
+    .at-markup-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+    .at-markup-val {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--at-gold-lt);
+      white-space: nowrap;
+      min-width: 52px;
+      text-align: right;
+    }
+    .at-range {
+      flex: 1;
+      -webkit-appearance: none;
+      height: 4px;
+      border-radius: 99px;
+      background: linear-gradient(to right, var(--at-gold) var(--pct, 0%), rgba(255,255,255,0.1) var(--pct, 0%));
+      outline: none;
+      cursor: pointer;
+    }
+    .at-range::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 18px; height: 18px;
+      border-radius: 50%;
+      background: var(--at-gold);
+      box-shadow: 0 0 0 3px rgba(201,149,26,0.25);
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+    .at-range::-webkit-slider-thumb:hover { transform: scale(1.2); }
+    .at-range::-moz-range-thumb {
+      width: 18px; height: 18px;
+      border-radius: 50%;
+      background: var(--at-gold);
+      border: none;
+      cursor: pointer;
+    }
+    .at-range-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.68rem;
+      color: var(--at-muted);
+      margin-bottom: 16px;
+    }
+
+    /* Result card */
+    .at-result {
+      background: linear-gradient(135deg, rgba(0,119,182,0.15), rgba(0,168,204,0.08));
+      border: 1px solid rgba(0,168,204,0.2);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+    .at-result-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.83rem;
+      padding: 5px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+      gap: 8px;
+    }
+    .at-result-row:last-child { border-bottom: none; }
+    .at-result-row span { color: var(--at-muted); }
+    .at-result-row strong { color: var(--at-text); font-weight: 600; }
+    .at-result-total {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 14px;
+      padding: 14px;
+      background: rgba(201,149,26,0.1);
+      border: 1px solid rgba(201,149,26,0.25);
+      border-radius: 10px;
+    }
+    .at-result-total-label {
+      font-size: 0.78rem;
+      color: var(--at-gold);
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+    .at-result-total-value {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 1.9rem;
+      font-weight: 700;
+      color: var(--at-gold-lt);
+      line-height: 1;
+    }
+
+    /* Copy quote button */
+    .at-copy-btn {
+      width: 100%;
+      padding: 11px;
+      background: linear-gradient(135deg, var(--at-sky), var(--at-teal));
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      box-shadow: 0 4px 14px rgba(0,119,182,0.3);
+    }
+    .at-copy-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 7px 20px rgba(0,119,182,0.45);
+    }
+    .at-copy-btn.copied {
+      background: linear-gradient(135deg, #16a34a, #22c55e);
+      box-shadow: 0 4px 14px rgba(34,197,94,0.3);
+    }
+    .at-copy-btn svg { width: 15px; height: 15px; flex-shrink: 0; }
+
+    /* ── History Log ── */
+    .at-log { padding: 0 16px 16px; }
+    .at-log-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.05);
+      font-size: 0.8rem;
+      animation: logSlide 0.3s ease both;
+    }
+    @keyframes logSlide {
+      from { opacity: 0; transform: translateX(-8px); }
+      to   { opacity: 1; transform: translateX(0); }
+    }
+    .at-log-item:last-child { border-bottom: none; }
+    .at-log-route {
+      font-weight: 600;
+      color: var(--at-teal);
+      white-space: nowrap;
+    }
+    .at-log-fare { color: var(--at-text); }
+    .at-log-quote {
+      margin-left: auto;
+      font-weight: 700;
+      color: var(--at-gold-lt);
+      white-space: nowrap;
+    }
+    .at-log-time { color: var(--at-muted); font-size: 0.7rem; white-space: nowrap; }
+    .at-log-empty {
+      padding: 20px;
+      text-align: center;
+      color: var(--at-muted);
+      font-size: 0.82rem;
+      font-style: italic;
+    }
+
+    /* ── Quick Search Bar ── */
+    .at-search-bar {
+      display: flex;
+      gap: 10px;
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--at-border);
+      flex-wrap: wrap;
+    }
+    .at-search-bar a {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(0,119,182,0.12);
+      border: 1px solid rgba(0,119,182,0.25);
+      color: var(--at-teal);
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 99px;
+      transition: all 0.2s ease;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    .at-search-bar a:hover {
+      background: rgba(0,119,182,0.25);
+      border-color: var(--at-teal);
+      color: #fff;
+      transform: translateY(-1px);
+    }
+
+    /* ── Tips Box ── */
+    .at-tips {
+      background: rgba(201,149,26,0.06);
+      border: 1px solid rgba(201,149,26,0.15);
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin: 16px 16px 0;
+      font-size: 0.78rem;
+      color: var(--at-muted);
+      line-height: 1.6;
+    }
+    .at-tips strong { color: var(--at-gold-lt); display: block; margin-bottom: 5px; font-size: 0.8rem; }
+
+    /* ── Responsive ── */
+    @media (max-width: 600px) {
+      .at-routes-grid { grid-template-columns: 1fr 1fr; }
+    }
+  </style>
+</head>
+<body class="admin-body airfare-body">
+
+  <nav class="admin-nav" id="adminNav"></nav>
+
+  <div class="admin-layout">
+
+    <!-- Page Header -->
+    <div class="at-page-header">
+      <div>
+        <h1>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="28" height="28" style="color:#C9951A"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 13a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 3.6 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/><path d="M14.5 2.5c2 0 3.5 1.5 3.5 3.5s-1.5 3.5-3.5 3.5"/><path d="M14.5 2.5v7"/></svg>
+          <span>Airfare <span>Tracker</span></span>
+        </h1>
+        <p>Live flight search · Quick route access · Instant markup calculator</p>
+      </div>
+      <div class="at-live-badge">
+        <span class="at-live-dot"></span>
+        Live via Skyscanner
+      </div>
+    </div>
+
+    <!-- ═══ MAIN GRID ═══ -->
+    <div class="at-grid">
+
+      <!-- ══ LEFT COLUMN: Widget + Quick Routes ══ -->
+      <div style="display:flex;flex-direction:column;gap:20px;">
+
+        <!-- Quick Route Buttons -->
+        <div class="at-card">
+          <div class="at-card-header">
+            <div class="at-card-title">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="17" height="17"><path d="M3 12h18M12 3l9 9-9 9"/></svg>
+              Quick Routes
+            </div>
+            <span class="at-card-sub">Click to open in Skyscanner</span>
+          </div>
+          <div class="at-routes-grid" id="routesGrid">
+            <!-- Rendered by JS -->
+          </div>
+        </div>
+
+        <!-- Skyscanner Embedded Widget -->
+        <div class="at-card">
+          <div class="at-card-header">
+            <div class="at-card-title">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="17" height="17"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              Flight Search
+            </div>
+            <span class="at-card-sub">Powered by Skyscanner</span>
+          </div>
+
+          <!-- Quick deep-link search bar -->
+          <div class="at-search-bar" id="quickSearchBar">
+            <!-- Filled by JS -->
+          </div>
+
+          <!-- Skyscanner widget embed -->
+          <div class="at-widget-wrap">
+            <div id="widgetContainer">
+              <!-- Skyscanner widget script -->
+              <script src="https://widgets.skyscanner.net/widget-server/js/loader.js" async></script>
+              <div data-skyscanner-widget="FlightSearchWidget"
+                   data-locale="en-GB"
+                   data-market="PH"
+                   data-currency="PHP"
+                   data-origin-iata="MNL"
+                   style="width:100%">
+              </div>
+            </div>
+            <!-- Fallback shown if widget blocked (e.g., ad-blockers) -->
+            <div class="at-widget-fallback" id="widgetFallback" style="display:none;">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="40" height="40"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+              <p>Skyscanner widget blocked by your browser or ad-blocker.<br/>Use the Quick Route buttons above or the direct links below.</p>
+              <a href="https://www.skyscanner.com.ph/flights" target="_blank" rel="noopener">
+                Open Skyscanner directly
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="13" height="13"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+              </a>
+            </div>
+          </div>
+
+          <div class="at-tips">
+            <strong>💡 Pro Tips for Getting Best Fares</strong>
+            Search 3–6 weeks ahead for domestic flights · Tuesday & Wednesday flights are often cheaper · Compare Cebu Pacific, AirAsia, and PAL · Check bag fees separately — they affect final client quote
+          </div>
+        </div>
+
+      </div>
+
+      <!-- ══ RIGHT COLUMN: Markup Calculator + Log ══ -->
+      <div style="display:flex;flex-direction:column;gap:20px;">
+
+        <!-- Markup Calculator -->
+        <div class="at-card">
+          <div class="at-card-header">
+            <div class="at-card-title">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="17" height="17"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+              Markup Calculator
+            </div>
+          </div>
+          <div class="at-calc-body">
+
+            <!-- Route selector -->
+            <div class="at-calc-label">Selected Route</div>
+            <select class="at-input" id="calcRoute" style="padding-left:12px;margin-bottom:14px;cursor:pointer">
+              <option value="">— Choose a route —</option>
+              <option value="MNL → MPH">MNL → Boracay (MPH)</option>
+              <option value="MNL → PPS">MNL → Puerto Princesa (PPS)</option>
+              <option value="MNL → ENI">MNL → El Nido (ENI)</option>
+              <option value="MNL → USU">MNL → Coron (USU)</option>
+              <option value="CEB → PPS">CEB → Puerto Princesa (PPS)</option>
+            </select>
+
+            <!-- Base fare input -->
+            <div class="at-calc-label">Base Airfare (₱)</div>
+            <div class="at-input-wrap">
+              <span class="at-input-prefix">₱</span>
+              <input class="at-input" type="number" id="baseFare"
+                placeholder="e.g. 2500" min="0" step="50"/>
+            </div>
+
+            <!-- Pax -->
+            <div class="at-calc-label">Number of Passengers</div>
+            <div class="at-input-wrap">
+              <input class="at-input" type="number" id="paxCount"
+                placeholder="1" min="1" max="50" value="1" style="padding-left:12px"/>
+            </div>
+
+            <!-- Markup slider -->
+            <div class="at-calc-label">Your Markup per Pax</div>
+            <div class="at-markup-row">
+              <input type="range" class="at-range" id="markupRange"
+                min="200" max="1000" step="50" value="300"/>
+              <span class="at-markup-val" id="markupDisplay">₱300</span>
+            </div>
+            <div class="at-range-labels"><span>₱200</span><span>₱600</span><span>₱1,000</span></div>
+
+            <!-- Result breakdown -->
+            <div class="at-result" id="calcResult">
+              <div class="at-result-row">
+                <span>Base Fare × Pax</span>
+                <strong id="rBase">₱0</strong>
+              </div>
+              <div class="at-result-row">
+                <span>Service Fee (markup)</span>
+                <strong id="rMarkup" style="color:#FFD166">+ ₱0</strong>
+              </div>
+              <div class="at-result-row">
+                <span>Total Fare</span>
+                <strong id="rTotal">₱0</strong>
+              </div>
+            </div>
+
+            <div class="at-result-total">
+              <div>
+                <div class="at-result-total-label">Quote to Client</div>
+                <div style="font-size:0.72rem;color:rgba(255,255,255,0.35);margin-top:3px" id="rPerPax"></div>
+              </div>
+              <div class="at-result-total-value" id="rGrandTotal">₱0</div>
+            </div>
+
+            <div style="height:12px"></div>
+
+            <button class="at-copy-btn" id="copyBtn" onclick="copyQuote()">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              Copy Quote to Clipboard
+            </button>
+
+          </div>
+        </div>
+
+        <!-- Quote History Log -->
+        <div class="at-card">
+          <div class="at-card-header">
+            <div class="at-card-title">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="17" height="17"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+              Quote Log
+            </div>
+            <button onclick="clearLog()" style="background:none;border:none;cursor:pointer;color:rgba(255,255,255,0.3);font-size:0.75rem;font-family:'Plus Jakarta Sans',sans-serif;padding:4px 8px;border-radius:6px;transition:color 0.2s" onmouseover="this.style.color='#f87171'" onmouseout="this.style.color='rgba(255,255,255,0.3)'">Clear</button>
+          </div>
+          <div class="at-log" id="quoteLog">
+            <div class="at-log-empty">Quotes will appear here after calculation.</div>
+          </div>
+        </div>
+
+      </div>
+    </div><!-- /at-grid -->
+
+  </div><!-- /admin-layout -->
+
+  <script type="module" src="./firebase/config.js"></script>
+  <script src="js/admin-shell.js" type="module"></script>
+  <script>
+  /* ═══════════════════════════════════════════
+     AIRFARE TRACKER — Logic
+  ═══════════════════════════════════════════ */
+
+  /* ── Route Data ── */
+  const ROUTES = [
+    {
+      label: "Manila → Boracay",
+      iata: "MNL → MPH",
+      sub: "Ninoy Aquino → Caticlan",
+      url: "https://www.skyscanner.com.ph/routes/mnl/mph/manila-ninoy-aquino-to-caticlan.html",
+      search: "https://www.skyscanner.com.ph/transport/flights/mnl/mph"
+    },
+    {
+      label: "Manila → Puerto Princesa",
+      iata: "MNL → PPS",
+      sub: "Ninoy Aquino → Puerto Princesa",
+      url: "https://www.skyscanner.com.ph/routes/mnl/pps/manila-ninoy-aquino-to-puerto-princesa-palawan.html",
+      search: "https://www.skyscanner.com.ph/transport/flights/mnl/pps"
+    },
+    {
+      label: "Manila → El Nido",
+      iata: "MNL → ENI",
+      sub: "Ninoy Aquino → El Nido",
+      url: "https://www.skyscanner.com.ph/transport/flights/mnl/eni",
+      search: "https://www.skyscanner.com.ph/transport/flights/mnl/eni"
+    },
+    {
+      label: "Manila → Coron",
+      iata: "MNL → USU",
+      sub: "Ninoy Aquino → Busuanga",
+      url: "https://www.skyscanner.com.ph/routes/mnl/usu/manila-ninoy-aquino-to-busuanga.html",
+      search: "https://www.skyscanner.com.ph/transport/flights/mnl/usu"
+    },
+    {
+      label: "Cebu → Puerto Princesa",
+      iata: "CEB → PPS",
+      sub: "Mactan Cebu → Puerto Princesa",
+      url: "https://www.skyscanner.com.ph/transport/flights/ceb/pps",
+      search: "https://www.skyscanner.com.ph/transport/flights/ceb/pps"
+    },
+  ];
+
+  /* ── Render Quick Route Buttons ── */
+  function renderRoutes() {
+    const grid = document.getElementById("routesGrid");
+    const bar  = document.getElementById("quickSearchBar");
+    grid.innerHTML = ROUTES.map((r, i) => `
+      <a href="${r.url}" target="_blank" rel="noopener" class="at-route-btn"
+         onclick="selectRoute('${r.iata}')">
+        <div class="at-route-top">
+          <span class="at-route-iata">${r.iata.split(" → ")[0]}</span>
+          <span class="at-route-arrow">→</span>
+          <span class="at-route-iata">${r.iata.split(" → ")[1]}</span>
+        </div>
+        <div class="at-route-name">${r.sub}</div>
+        <div class="at-route-open">
+          Open in Skyscanner
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="11" height="11"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+        </div>
+      </a>
+    `).join("");
+
+    // Also render quick search bar
+    bar.innerHTML = ROUTES.map(r => `
+      <a href="${r.search}" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="11" height="11"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        ${r.iata}
+      </a>
+    `).join("");
+  }
+
+  /* ── Select route → autofill calculator ── */
+  function selectRoute(iata) {
+    const sel = document.getElementById("calcRoute");
+    for (let o of sel.options) {
+      if (o.value === iata) { sel.value = iata; break; }
+    }
+    calcQuote();
+  }
+
+  /* ── Markup Calculator ── */
+  const baseFareEl  = document.getElementById("baseFare");
+  const paxEl       = document.getElementById("paxCount");
+  const markupEl    = document.getElementById("markupRange");
+  const markupDisp  = document.getElementById("markupDisplay");
+
+  function fmt(n) { return "₱" + Math.round(n).toLocaleString("en-PH"); }
+
+  function calcQuote() {
+    const base   = parseFloat(baseFareEl.value)  || 0;
+    const pax    = parseInt(paxEl.value)          || 1;
+    const markup = parseInt(markupEl.value)       || 300;
+
+    const totalBase   = base * pax;
+    const totalMarkup = markup * pax;
+    const grand       = totalBase + totalMarkup;
+
+    document.getElementById("rBase").textContent   = fmt(totalBase);
+    document.getElementById("rMarkup").textContent = `+ ${fmt(totalMarkup)}`;
+    document.getElementById("rTotal").textContent  = fmt(grand);
+    document.getElementById("rGrandTotal").textContent = fmt(grand);
+    document.getElementById("rPerPax").textContent =
+      pax > 1 ? `${fmt(base + markup)} per pax` : "";
+
+    // Update range gradient
+    const pct = ((markup - 200) / (1000 - 200)) * 100;
+    markupEl.style.setProperty("--pct", pct + "%");
+    markupDisp.textContent = fmt(markup);
+  }
+
+  // Bind all inputs
+  [baseFareEl, paxEl, markupEl, document.getElementById("calcRoute")]
+    .forEach(el => el?.addEventListener("input", calcQuote));
+
+  /* ── Copy Quote ── */
+  let quoteLog = [];
+  function copyQuote() {
+    const base   = parseFloat(baseFareEl.value) || 0;
+    const pax    = parseInt(paxEl.value)         || 1;
+    const markup = parseInt(markupEl.value)      || 300;
+    const route  = document.getElementById("calcRoute").value || "Route not selected";
+    const grand  = (base * pax) + (markup * pax);
+
+    if (!base) {
+      baseFareEl.focus();
+      baseFareEl.style.borderColor = "#f87171";
+      setTimeout(() => baseFareEl.style.borderColor = "", 1500);
+      return;
+    }
+
+    const text =
+`✈️ TourEase PH — Airfare Quote
+Route: ${route}
+Passengers: ${pax}
+Base Fare: ₱${base.toLocaleString()} × ${pax}
+Service Fee: ₱${markup.toLocaleString()} × ${pax}
+──────────────────
+TOTAL: ₱${grand.toLocaleString()}
+${pax > 1 ? `(₱${(base+markup).toLocaleString()} per pax)` : ""}
+
+For inquiries: toureaseph2026@gmail.com`;
+
+    navigator.clipboard.writeText(text).then(() => {
+      const btn = document.getElementById("copyBtn");
+      btn.classList.add("copied");
+      btn.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="15" height="15"><polyline points="20 6 9 17 4 12"/></svg> Copied to Clipboard!`;
+      setTimeout(() => {
+        btn.classList.remove("copied");
+        btn.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="15" height="15"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy Quote to Clipboard`;
+      }, 2200);
+    });
+
+    // Add to log
+    addToLog(route, base * pax, grand);
+  }
+
+  function addToLog(route, fare, quote) {
+    const now = new Date().toLocaleTimeString("en-PH", { hour: "2-digit", minute: "2-digit" });
+    quoteLog.unshift({ route, fare, quote, time: now });
+    if (quoteLog.length > 8) quoteLog.pop();
+    renderLog();
+  }
+
+  function renderLog() {
+    const el = document.getElementById("quoteLog");
+    if (!quoteLog.length) {
+      el.innerHTML = `<div class="at-log-empty">Quotes will appear here after calculation.</div>`;
+      return;
+    }
+    el.innerHTML = quoteLog.map(q => `
+      <div class="at-log-item">
+        <span class="at-log-route">${q.route}</span>
+        <span class="at-log-fare">${fmt(q.fare)}</span>
+        <span class="at-log-quote">${fmt(q.quote)}</span>
+        <span class="at-log-time">${q.time}</span>
+      </div>
+    `).join("");
+  }
+
+  function clearLog() {
+    quoteLog = [];
+    renderLog();
+  }
+
+  /* ── Widget fallback detection ── */
+  setTimeout(() => {
+    const widget = document.querySelector("[data-skyscanner-widget]");
+    const hasContent = widget && widget.children.length > 0;
+    const iframe = widget && widget.querySelector("iframe");
+    if (!hasContent && !iframe) {
+      document.getElementById("widgetFallback").style.display = "flex";
+    }
+  }, 4000);
+
+  /* ── Init ── */
+  renderRoutes();
+  calcQuote();
+  </script>
+
+</body>
+</html>

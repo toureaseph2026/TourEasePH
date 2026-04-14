@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>TourEase Calculator — Admin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/main.css"/>
+  <link rel="stylesheet" href="css/admin.css"/>
+  <style>
+    :root {
+      --tc-bg:      #071E2E;
+      --tc-panel:   #0D2A3D;
+      --tc-card:    #112D42;
+      --tc-border:  rgba(201,149,26,0.15);
+      --tc-gold:    #C9951A;
+      --tc-gold-lt: #FFD166;
+      --tc-teal:    #00A8CC;
+      --tc-ocean:   #0077B6;
+      --tc-text:    rgba(255,255,255,0.9);
+      --tc-muted:   rgba(255,255,255,0.45);
+      --tc-green:   #22c55e;
+      --tc-red:     #f87171;
+      --tc-orange:  #fb923c;
+    }
+
+    .tc-body { background: var(--tc-bg); }
+
+    /* ── Page Title ── */
+    .tc-header {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 16px; flex-wrap: wrap; margin-bottom: 28px;
+    }
+    .tc-header h1 {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: clamp(1.6rem, 3vw, 2rem);
+      color: var(--tc-text);
+      display: flex; align-items: center; gap: 12px;
+    }
+    .tc-header h1 em { font-style: normal; color: var(--tc-gold-lt); }
+    .tc-header p { font-size: 0.83rem; color: var(--tc-muted); margin-top: 4px; }
+
+    /* ── Main 3-col grid ── */
+    .tc-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+    @media (max-width: 1100px) { .tc-grid { grid-template-columns: 1fr 1fr; } }
+    @media (max-width: 720px)  { .tc-grid { grid-template-columns: 1fr; } }
+
+    /* ── Cards ── */
+    .tc-card {
+      background: var(--tc-card);
+      border: 1px solid var(--tc-border);
+      border-radius: 18px;
+      overflow: hidden;
+    }
+    .tc-card-header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 14px 18px; border-bottom: 1px solid var(--tc-border); gap: 8px;
+    }
+    .tc-card-title {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 1.05rem; font-weight: 700;
+      color: var(--tc-text);
+      display: flex; align-items: center; gap: 8px;
+    }
+    .tc-card-title svg { color: var(--tc-gold); }
+    .tc-body-pad { padding: 18px; }
+
+    /* ── Mode Tabs ── */
+    .tc-tabs {
+      display: flex; gap: 6px;
+      background: rgba(255,255,255,0.05);
+      border-radius: 10px; padding: 4px;
+      margin-bottom: 18px;
+    }
+    .tc-tab {
+      flex: 1; padding: 9px 6px; border: none; border-radius: 7px;
+      font-family: 'Plus Jakarta Sans', sans-serif; font-size: 0.82rem; font-weight: 600;
+      cursor: pointer; transition: all 0.2s ease; color: var(--tc-muted); background: transparent;
+    }
+    .tc-tab.active { background: var(--tc-ocean); color: #fff; box-shadow: 0 3px 10px rgba(0,119,182,0.35); }
+
+    /* ── Form elements ── */
+    .tc-label {
+      font-size: 0.72rem; font-weight: 700; color: var(--tc-muted);
+      letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 6px; display: block;
+    }
+    .tc-input-wrap { position: relative; margin-bottom: 14px; }
+    .tc-prefix {
+      position: absolute; left: 12px; top: 50%; transform: translateY(-50%);
+      font-weight: 700; color: var(--tc-gold); pointer-events: none;
+      font-family: 'Plus Jakarta Sans', sans-serif; font-size: 0.9rem;
+    }
+    .tc-input {
+      width: 100%; padding: 11px 12px 11px 30px;
+      background: rgba(255,255,255,0.06); border: 1.5px solid rgba(255,255,255,0.1);
+      border-radius: 10px; font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 1rem; font-weight: 600; color: var(--tc-text); outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .tc-input:focus { border-color: var(--tc-gold); box-shadow: 0 0 0 3px rgba(201,149,26,0.12); }
+    .tc-input::placeholder { color: rgba(255,255,255,0.2); font-weight: 400; }
+    .tc-select {
+      width: 100%; padding: 11px 12px; margin-bottom: 14px;
+      background: rgba(255,255,255,0.06); border: 1.5px solid rgba(255,255,255,0.1);
+      border-radius: 10px; font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 0.9rem; font-weight: 500; color: var(--tc-text); outline: none;
+      cursor: pointer; transition: border-color 0.2s;
+    }
+    .tc-select:focus { border-color: var(--tc-gold); }
+    .tc-select option { background: #0D2A3D; }
+
+    /* ── Breakdown ── */
+    .tc-breakdown {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 12px; padding: 14px; margin-bottom: 14px;
+    }
+    .tc-breakdown-row {
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 0.82rem; padding: 5px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.05); gap: 8px;
+    }
+    .tc-breakdown-row:last-child { border-bottom: none; }
+    .tc-breakdown-row span { color: var(--tc-muted); }
+    .tc-breakdown-row strong { color: var(--tc-text); font-weight: 600; }
+    .tc-breakdown-row.highlight strong { color: var(--tc-gold-lt); }
+
+    /* ── Final Quote Box ── */
+    .tc-quote-box {
+      background: linear-gradient(135deg, rgba(11,61,92,0.6), rgba(0,168,204,0.1));
+      border: 1px solid rgba(0,168,204,0.25);
+      border-radius: 14px; padding: 16px; margin-bottom: 14px;
+    }
+    .tc-quote-label {
+      font-size: 0.7rem; font-weight: 700; letter-spacing: 0.12em;
+      text-transform: uppercase; color: var(--tc-teal); margin-bottom: 8px;
+    }
+    .tc-quote-amount {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 2.4rem; font-weight: 700; color: var(--tc-gold-lt); line-height: 1;
+      margin-bottom: 4px;
+    }
+    .tc-quote-per-pax { font-size: 0.75rem; color: var(--tc-muted); }
+
+    /* ── Quote Text Area ── */
+    .tc-quote-text {
+      width: 100%; padding: 12px;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 10px; color: var(--tc-text);
+      font-family: 'Plus Jakarta Sans', sans-serif; font-size: 0.8rem;
+      line-height: 1.7; resize: vertical; min-height: 120px;
+      outline: none; margin-bottom: 10px;
+      transition: border-color 0.2s;
+    }
+    .tc-quote-text:focus { border-color: var(--tc-gold); }
+
+    /* ── Buttons ── */
+    .tc-btn {
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+      width: 100%; padding: 11px; border: none; border-radius: 10px;
+      font-family: 'Plus Jakarta Sans', sans-serif; font-size: 0.88rem; font-weight: 700;
+      cursor: pointer; transition: all 0.2s ease; margin-bottom: 8px;
+    }
+    .tc-btn-primary { background: linear-gradient(135deg, var(--tc-ocean), var(--tc-teal)); color: #fff; box-shadow: 0 4px 14px rgba(0,119,182,0.3); }
+    .tc-btn-primary:hover { transform: translateY(-2px); box-shadow: 0 7px 20px rgba(0,119,182,0.45); }
+    .tc-btn-gold { background: linear-gradient(135deg, var(--tc-gold), var(--tc-gold-lt)); color: #071E2E; }
+    .tc-btn-gold:hover { transform: translateY(-2px); box-shadow: 0 6px 18px rgba(201,149,26,0.4); }
+    .tc-btn-ghost { background: rgba(255,255,255,0.06); color: var(--tc-muted); }
+    .tc-btn-ghost:hover { background: rgba(255,255,255,0.1); color: var(--tc-text); }
+    .tc-btn.copied { background: linear-gradient(135deg, #16a34a, #22c55e) !important; color: #fff; }
+    .tc-btn svg { width: 15px; height: 15px; flex-shrink: 0; }
+
+    /* ── Tracker iFrames ── */
+    .tc-iframe-wrap {
+      position: relative;
+      background: rgba(255,255,255,0.03);
+      border-radius: 0 0 18px 18px;
+      overflow: hidden;
+      min-height: 380px;
+    }
+    .tc-iframe-wrap iframe {
+      width: 100%; height: 420px; border: none; display: block;
+      border-radius: 0 0 18px 18px;
+    }
+    .tc-iframe-loading {
+      position: absolute; inset: 0;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: 10px;
+      color: var(--tc-muted); font-size: 0.85rem; pointer-events: none;
+    }
+    .tc-iframe-loading svg { color: var(--tc-gold); opacity: 0.5; }
+    .tc-iframe-bar {
+      display: flex; gap: 8px; padding: 10px 14px;
+      border-bottom: 1px solid var(--tc-border);
+      flex-wrap: wrap;
+    }
+    .tc-dest-pill {
+      display: inline-flex; align-items: center; gap: 5px;
+      background: rgba(0,119,182,0.12); border: 1px solid rgba(0,119,182,0.25);
+      color: var(--tc-teal); font-size: 0.74rem; font-weight: 600;
+      padding: 5px 12px; border-radius: 99px;
+      cursor: pointer; transition: all 0.2s ease;
+    }
+    .tc-dest-pill:hover, .tc-dest-pill.active {
+      background: rgba(0,119,182,0.3); border-color: var(--tc-teal); color: #fff;
+    }
+
+    /* ── Log ── */
+    .tc-log { padding: 0 14px 14px; max-height: 240px; overflow-y: auto; }
+    .tc-log::-webkit-scrollbar { width: 4px; }
+    .tc-log::-webkit-scrollbar-track { background: transparent; }
+    .tc-log::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 2px; }
+    .tc-log-item {
+      display: flex; align-items: center; gap: 8px;
+      padding: 8px 0; border-bottom: 1px solid rgba(255,255,255,0.05);
+      font-size: 0.78rem; animation: logSlide 0.3s ease both;
+    }
+    @keyframes logSlide { from { opacity:0; transform:translateX(-6px); } to { opacity:1; transform:translateX(0); } }
+    .tc-log-item:last-child { border-bottom: none; }
+    .tc-log-type { font-size: 0.68rem; font-weight: 700; padding: 2px 7px; border-radius: 5px; white-space: nowrap; }
+    .tc-log-type.flight  { background: rgba(0,119,182,0.2); color: #60d5fa; }
+    .tc-log-type.hotel   { background: rgba(58,125,94,0.2); color: #86efac; }
+    .tc-log-type.package { background: rgba(201,149,26,0.2); color: var(--tc-gold-lt); }
+    .tc-log-desc { color: var(--tc-text); flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .tc-log-amount { color: var(--tc-gold-lt); font-weight: 700; white-space: nowrap; }
+    .tc-log-time { color: var(--tc-muted); font-size: 0.68rem; white-space: nowrap; }
+    .tc-log-empty { padding: 20px; text-align: center; color: var(--tc-muted); font-size: 0.82rem; font-style: italic; }
+
+    /* ── Responsive ── */
+    @media (max-width: 480px) {
+      .tc-quote-amount { font-size: 1.8rem; }
+    }
+  </style>
+</head>
+<body class="admin-body tc-body">
+
+  <nav class="admin-nav" id="adminNav"></nav>
+
+  <div class="admin-layout">
+
+    <!-- Header -->
+    <div class="tc-header">
+      <div>
+        <h1>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="26" height="26" style="color:#C9951A"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+          TourEase <em>Calculator</em>
+        </h1>
+        <p>Flight markup · Hotel VAT/service fee · Full package quotes · One-click copy</p>
+      </div>
+    </div>
+
+    <!-- ═══ 3-Column Grid ═══ -->
+    <div class="tc-grid">
+
+      <!-- ══ Col 1: FLIGHT Calculator ══ -->
+      <div class="tc-card">
+        <div class="tc-card-header">
+          <div class="tc-card-title">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg>
+            Flight Quote
+          </div>
+          <span style="font-size:0.7rem;color:rgba(255,255,255,0.35)">+₱500 fee/pax</span>
+        </div>
+        <div class="tc-body-pad">
+
+          <label class="tc-label">Route</label>
+          <select class="tc-select" id="flightRoute">
+            <option value="">— Select route —</option>
+            <option value="MNL → MPH">MNL → Boracay (MPH)</option>
+            <option value="MNL → PPS">MNL → Puerto Princesa (PPS)</option>
+            <option value="MNL → ENI">MNL → El Nido (ENI)</option>
+            <option value="MNL → USU">MNL → Coron (USU)</option>
+            <option value="CEB → PPS">CEB → Puerto Princesa (PPS)</option>
+          </select>
+
+          <label class="tc-label">Base Airfare (₱)</label>
+          <div class="tc-input-wrap">
+            <span class="tc-prefix">₱</span>
+            <input class="tc-input" type="number" id="flightFare" placeholder="e.g. 2500" min="0" step="50" oninput="calcFlight()"/>
+          </div>
+
+          <label class="tc-label">Passengers</label>
+          <div class="tc-input-wrap">
+            <input class="tc-input" type="number" id="flightPax" placeholder="1" min="1" max="50" value="1" style="padding-left:12px" oninput="calcFlight()"/>
+          </div>
+
+          <div class="tc-breakdown" id="flightBreakdown">
+            <div class="tc-breakdown-row"><span>Base Fare × Pax</span><strong id="fb1">₱0</strong></div>
+            <div class="tc-breakdown-row"><span>Service Fee (₱500 × pax)</span><strong id="fb2">₱0</strong></div>
+            <div class="tc-breakdown-row highlight"><span>Total Quote</span><strong id="fb3">₱0</strong></div>
+          </div>
+
+          <div class="tc-quote-box">
+            <div class="tc-quote-label">✈️ Quote to Client</div>
+            <div class="tc-quote-amount" id="flightQuoteAmt">₱0</div>
+            <div class="tc-quote-per-pax" id="flightPerPax"></div>
+          </div>
+
+          <button class="tc-btn tc-btn-primary" onclick="copyFlightQuote()" id="copyFlightBtn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            Copy Flight Quote
+          </button>
+          <button class="tc-btn tc-btn-ghost" onclick="openFlightSearch()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            Search on Skyscanner
+          </button>
+
+        </div>
+      </div>
+
+      <!-- ══ Col 2: HOTEL Calculator ══ -->
+      <div class="tc-card">
+        <div class="tc-card-header">
+          <div class="tc-card-title">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+            Hotel Quote
+          </div>
+          <span style="font-size:0.7rem;color:rgba(255,255,255,0.35)">+12% VAT +15% fee</span>
+        </div>
+        <div class="tc-body-pad">
+
+          <label class="tc-label">Destination</label>
+          <select class="tc-select" id="hotelDest" onchange="calcHotel()">
+            <option value="">— Select destination —</option>
+            <option value="Boracay">Boracay</option>
+            <option value="Palawan">Palawan</option>
+            <option value="Pangasinan">Pangasinan</option>
+          </select>
+
+          <label class="tc-label">Hotel Name (optional)</label>
+          <div class="tc-input-wrap">
+            <input class="tc-input" type="text" id="hotelName" placeholder="e.g. Henann Crystal Sands" style="padding-left:12px" oninput="calcHotel()"/>
+          </div>
+
+          <label class="tc-label">Nightly Rate (₱)</label>
+          <div class="tc-input-wrap">
+            <span class="tc-prefix">₱</span>
+            <input class="tc-input" type="number" id="hotelRate" placeholder="e.g. 5000" min="0" step="100" oninput="calcHotel()"/>
+          </div>
+
+          <label class="tc-label">Number of Nights</label>
+          <div class="tc-input-wrap">
+            <input class="tc-input" type="number" id="hotelNights" placeholder="2" min="1" max="30" value="2" style="padding-left:12px" oninput="calcHotel()"/>
+          </div>
+
+          <div class="tc-breakdown" id="hotelBreakdown">
+            <div class="tc-breakdown-row"><span>Base Rate × Nights</span><strong id="hb1">₱0</strong></div>
+            <div class="tc-breakdown-row"><span>12% VAT</span><strong id="hb2">₱0</strong></div>
+            <div class="tc-breakdown-row"><span>15% Service Fee</span><strong id="hb3">₱0</strong></div>
+            <div class="tc-breakdown-row highlight"><span>Total Quote</span><strong id="hb4">₱0</strong></div>
+          </div>
+
+          <div class="tc-quote-box">
+            <div class="tc-quote-label">🏨 Quote to Client</div>
+            <div class="tc-quote-amount" id="hotelQuoteAmt">₱0</div>
+            <div class="tc-quote-per-pax" id="hotelNightlyRate"></div>
+          </div>
+
+          <button class="tc-btn tc-btn-primary" onclick="copyHotelQuote()" id="copyHotelBtn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            Copy Hotel Quote
+          </button>
+          <button class="tc-btn tc-btn-ghost" onclick="openKlookHotel()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+            Search Hotels on Klook
+          </button>
+
+        </div>
+      </div>
+
+      <!-- ══ Col 3: FULL PACKAGE Calculator ══ -->
+      <div class="tc-card">
+        <div class="tc-card-header">
+          <div class="tc-card-title">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+            Full Package Quote
+          </div>
+        </div>
+        <div class="tc-body-pad">
+
+          <label class="tc-label">Package / Client Name</label>
+          <div class="tc-input-wrap">
+            <input class="tc-input" type="text" id="pkgClientName" placeholder="e.g. Juan Dela Cruz — Palawan 3D2N" style="padding-left:12px" oninput="calcPackage()"/>
+          </div>
+
+          <label class="tc-label">Tour Package Cost (₱)</label>
+          <div class="tc-input-wrap">
+            <span class="tc-prefix">₱</span>
+            <input class="tc-input" type="number" id="pkgTourCost" placeholder="e.g. 8999" min="0" oninput="calcPackage()"/>
+          </div>
+
+          <label class="tc-label">Airfare per Pax (₱, 0 if excluded)</label>
+          <div class="tc-input-wrap">
+            <span class="tc-prefix">₱</span>
+            <input class="tc-input" type="number" id="pkgAirfare" placeholder="e.g. 2500" min="0" value="0" oninput="calcPackage()"/>
+          </div>
+
+          <label class="tc-label">Hotel Total (₱, already computed)</label>
+          <div class="tc-input-wrap">
+            <span class="tc-prefix">₱</span>
+            <input class="tc-input" type="number" id="pkgHotel" placeholder="e.g. 5000" min="0" value="0" oninput="calcPackage()"/>
+          </div>
+
+          <label class="tc-label">Pax &amp; Your Markup (₱/pax)</label>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+            <div class="tc-input-wrap" style="margin-bottom:0">
+              <input class="tc-input" type="number" id="pkgPax" placeholder="Pax" min="1" max="50" value="1" style="padding-left:12px" oninput="calcPackage()"/>
+            </div>
+            <div class="tc-input-wrap" style="margin-bottom:0">
+              <span class="tc-prefix">₱</span>
+              <input class="tc-input" type="number" id="pkgMarkup" placeholder="Markup" min="0" value="500" oninput="calcPackage()"/>
+            </div>
+          </div>
+          <div style="height:14px"></div>
+
+          <div class="tc-breakdown">
+            <div class="tc-breakdown-row"><span>Tour Package</span><strong id="pb1">₱0</strong></div>
+            <div class="tc-breakdown-row"><span>Airfare (× pax)</span><strong id="pb2">₱0</strong></div>
+            <div class="tc-breakdown-row"><span>Hotel</span><strong id="pb3">₱0</strong></div>
+            <div class="tc-breakdown-row"><span>TourEase Markup (× pax)</span><strong id="pb4">₱0</strong></div>
+            <div class="tc-breakdown-row highlight"><span>Grand Total</span><strong id="pb5">₱0</strong></div>
+          </div>
+
+          <div class="tc-quote-box">
+            <div class="tc-quote-label">📦 Grand Quote</div>
+            <div class="tc-quote-amount" id="pkgQuoteAmt">₱0</div>
+            <div class="tc-quote-per-pax" id="pkgPerPax"></div>
+          </div>
+
+          <!-- Editable quote text -->
+          <textarea class="tc-quote-text" id="pkgQuoteText" placeholder="Fill in the calculator above to generate quote text..."></textarea>
+
+          <button class="tc-btn tc-btn-gold" onclick="copyPkgQuote()" id="copyPkgBtn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+            Copy Full Quote
+          </button>
+
+        </div>
+      </div>
+
+    </div><!-- /tc-grid -->
+
+    <!-- ══ Quote Log ══ -->
+    <div class="tc-card" style="margin-top:18px">
+      <div class="tc-card-header">
+        <div class="tc-card-title">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+          Quote Log — Today's Session
+        </div>
+        <button onclick="clearLog()" style="background:none;border:none;cursor:pointer;color:rgba(255,255,255,0.3);font-size:0.75rem;font-family:'Plus Jakarta Sans',sans-serif;padding:4px 10px;border-radius:6px;transition:color 0.2s" onmouseover="this.style.color='#f87171'" onmouseout="this.style.color='rgba(255,255,255,0.3)'">Clear</button>
+      </div>
+      <div class="tc-log" id="tcLog">
+        <div class="tc-log-empty">Copied quotes will appear here.</div>
+      </div>
+    </div>
+
+  </div>
+
+  <script type="module" src="./firebase/config.js"></script>
+  <script src="js/admin-shell.js" type="module"></script>
+  <script>
+  /* ═══════════════════════════════════
+     TOUREASE CALCULATOR — Logic
+  ═══════════════════════════════════ */
+  const fmt = n => "₱" + Math.round(n).toLocaleString("en-PH");
+  const now = () => new Date().toLocaleTimeString("en-PH", { hour:"2-digit", minute:"2-digit" });
+
+  let log = [];
+
+  /* ──────────────────
+     FLIGHT Calculator
+  ────────────────── */
+  function calcFlight() {
+    const fare = parseFloat(document.getElementById("flightFare").value)  || 0;
+    const pax  = parseInt(document.getElementById("flightPax").value)     || 1;
+    const fee  = 500;
+    const base = fare * pax;
+    const svc  = fee  * pax;
+    const total= base + svc;
+
+    document.getElementById("fb1").textContent = fmt(base);
+    document.getElementById("fb2").textContent = `+ ${fmt(svc)}`;
+    document.getElementById("fb3").textContent = fmt(total);
+    document.getElementById("flightQuoteAmt").textContent = fmt(total);
+    document.getElementById("flightPerPax").textContent =
+      pax > 1 ? `${fmt(fare + fee)} per pax` : "";
+  }
+
+  function copyFlightQuote() {
+    const fare    = parseFloat(document.getElementById("flightFare").value) || 0;
+    const pax     = parseInt(document.getElementById("flightPax").value)    || 1;
+    const route   = document.getElementById("flightRoute").value || "Route TBD";
+    const total   = (fare + 500) * pax;
+    if (!fare) { document.getElementById("flightFare").focus(); return; }
+
+    const txt =
+`✈️ TourEase PH — Airfare Quote
+Route: ${route}
+Passengers: ${pax} pax
+Base Fare: ${fmt(fare)} × ${pax}
+Service Fee: ${fmt(500)} × ${pax}
+────────────────────
+TOTAL: ${fmt(total)}
+${pax > 1 ? `(${fmt(fare + 500)} per pax)` : ""}
+
+📲 To book: toureaseph2026@gmail.com
+Facebook: fb.com/TourEasePH`;
+
+    copyToClipboard(txt, "copyFlightBtn");
+    addLog("flight", route, total);
+  }
+
+  window.openFlightSearch = () => {
+    const r = document.getElementById("flightRoute").value;
+    const map = {
+      "MNL → MPH": "https://www.skyscanner.com.ph/routes/mnl/mph/",
+      "MNL → PPS": "https://www.skyscanner.com.ph/routes/mnl/pps/",
+      "MNL → ENI": "https://www.skyscanner.com.ph/transport/flights/mnl/eni/",
+      "MNL → USU": "https://www.skyscanner.com.ph/routes/mnl/usu/",
+      "CEB → PPS": "https://www.skyscanner.com.ph/transport/flights/ceb/pps/",
+    };
+    window.open(map[r] || "https://www.skyscanner.com.ph/flights", "_blank");
+  };
+
+  /* ──────────────────
+     HOTEL Calculator
+  ────────────────── */
+  function calcHotel() {
+    const rate   = parseFloat(document.getElementById("hotelRate").value)   || 0;
+    const nights = parseInt(document.getElementById("hotelNights").value)   || 1;
+    const base   = rate * nights;
+    const vat    = base * 0.12;
+    const svc    = base * 0.15;
+    const total  = base + vat + svc;
+
+    document.getElementById("hb1").textContent = fmt(base);
+    document.getElementById("hb2").textContent = `+ ${fmt(vat)}`;
+    document.getElementById("hb3").textContent = `+ ${fmt(svc)}`;
+    document.getElementById("hb4").textContent = fmt(total);
+    document.getElementById("hotelQuoteAmt").textContent = fmt(total);
+    document.getElementById("hotelNightlyRate").textContent =
+      nights > 1 ? `${fmt(total / nights)} per night (incl. taxes)` : "";
+  }
+
+  function copyHotelQuote() {
+    const rate    = parseFloat(document.getElementById("hotelRate").value)   || 0;
+    const nights  = parseInt(document.getElementById("hotelNights").value)   || 1;
+    const name    = document.getElementById("hotelName").value  || "Hotel";
+    const dest    = document.getElementById("hotelDest").value  || "Destination";
+    const base    = rate * nights;
+    const vat     = base * 0.12;
+    const svc     = base * 0.15;
+    const total   = base + vat + svc;
+    if (!rate) { document.getElementById("hotelRate").focus(); return; }
+
+    const txt =
+`🏨 TourEase PH — Hotel Quote
+Hotel: ${name} · ${dest}
+Nightly Rate: ${fmt(rate)} × ${nights} night${nights > 1 ? "s" : ""}
+12% VAT: ${fmt(vat)}
+15% Service Fee: ${fmt(svc)}
+────────────────────
+TOTAL: ${fmt(total)}
+${nights > 1 ? `(${fmt(total / nights)} per night incl. taxes)` : ""}
+
+📲 To book: toureaseph2026@gmail.com`;
+
+    copyToClipboard(txt, "copyHotelBtn");
+    addLog("hotel", `${name} · ${nights}N`, total);
+  }
+
+  window.openKlookHotel = () => {
+    const dest = document.getElementById("hotelDest").value || "";
+    const map  = {
+      Boracay: "https://www.klook.com/en-PH/hotels/area-22282-boracay/?aid=118547",
+      Palawan: "https://www.klook.com/en-PH/hotels/area-22282-palawan/?aid=118547",
+      Pangasinan: "https://www.klook.com/en-PH/hotels/?aid=118547",
+    };
+    window.open(map[dest] || "https://www.klook.com/en-PH/hotels/?aid=118547", "_blank");
+  };
+
+  /* ──────────────────
+     PACKAGE Calculator
+  ────────────────── */
+  function calcPackage() {
+    const tour   = parseFloat(document.getElementById("pkgTourCost").value) || 0;
+    const air    = parseFloat(document.getElementById("pkgAirfare").value)  || 0;
+    const hotel  = parseFloat(document.getElementById("pkgHotel").value)    || 0;
+    const pax    = parseInt(document.getElementById("pkgPax").value)        || 1;
+    const markup = parseFloat(document.getElementById("pkgMarkup").value)   || 0;
+    const client = document.getElementById("pkgClientName").value           || "";
+
+    const airTotal    = air * pax;
+    const markupTotal = markup * pax;
+    const grand       = tour + airTotal + hotel + markupTotal;
+    const perPax      = grand / pax;
+
+    document.getElementById("pb1").textContent = fmt(tour);
+    document.getElementById("pb2").textContent = air > 0 ? `${fmt(air)} × ${pax} = ${fmt(airTotal)}` : "Not included";
+    document.getElementById("pb3").textContent = hotel > 0 ? fmt(hotel) : "Not included";
+    document.getElementById("pb4").textContent = `${fmt(markup)} × ${pax} = ${fmt(markupTotal)}`;
+    document.getElementById("pb5").textContent = fmt(grand);
+    document.getElementById("pkgQuoteAmt").textContent = fmt(grand);
+    document.getElementById("pkgPerPax").textContent = pax > 1 ? `${fmt(perPax)} per pax` : "";
+
+    // Auto-generate quote text
+    const lines = [
+      `📦 TourEase PH — Package Quote`,
+      client ? `Client: ${client}` : "",
+      `Passengers: ${pax} pax`,
+      ``,
+      `Tour Package: ${fmt(tour)}`,
+      air > 0    ? `Airfare: ${fmt(air)} × ${pax} = ${fmt(airTotal)}` : "",
+      hotel > 0  ? `Hotel (incl. taxes): ${fmt(hotel)}` : "",
+      `TourEase Fee: ${fmt(markup)} × ${pax} = ${fmt(markupTotal)}`,
+      `────────────────────`,
+      `GRAND TOTAL: ${fmt(grand)}`,
+      pax > 1 ? `(${fmt(perPax)} per pax)` : "",
+      ``,
+      `50% Downpayment: ${fmt(grand * 0.5)}`,
+      `Balance: ${fmt(grand * 0.5)}`,
+      ``,
+      `📲 toureaseph2026@gmail.com`,
+      `Facebook: fb.com/TourEasePH`,
+    ].filter(l => l !== null && l !== undefined && !(l === "" && false)).join("\n");
+    // Keep blank lines for spacing but remove empty optional lines
+    const cleaned = lines.split("\n").filter((l,i,arr) => l !== "" || (arr[i-1] !== "" && arr[i+1] !== "")).join("\n");
+    document.getElementById("pkgQuoteText").value = cleaned;
+  }
+
+  function copyPkgQuote() {
+    const text = document.getElementById("pkgQuoteText").value;
+    const amt  = document.getElementById("pkgQuoteAmt").textContent;
+    if (!text || amt === "₱0") { document.getElementById("pkgTourCost").focus(); return; }
+    copyToClipboard(text, "copyPkgBtn");
+    const client = document.getElementById("pkgClientName").value || "Package";
+    addLog("package", client, parseFloat(document.getElementById("pkgTourCost").value) || 0);
+  }
+
+  /* ──────────────────
+     Shared Utilities
+  ────────────────── */
+  function copyToClipboard(text, btnId) {
+    navigator.clipboard.writeText(text).then(() => {
+      const btn = document.getElementById(btnId);
+      if (!btn) return;
+      const orig = btn.innerHTML;
+      btn.classList.add("copied");
+      btn.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="15" height="15"><polyline points="20 6 9 17 4 12"/></svg> Copied!`;
+      setTimeout(() => { btn.classList.remove("copied"); btn.innerHTML = orig; }, 2000);
+    });
+  }
+
+  function addLog(type, desc, amount) {
+    log.unshift({ type, desc, amount, time: now() });
+    if (log.length > 12) log.pop();
+    renderLog();
+  }
+
+  function renderLog() {
+    const el = document.getElementById("tcLog");
+    if (!log.length) { el.innerHTML = `<div class="tc-log-empty">Copied quotes will appear here.</div>`; return; }
+    el.innerHTML = log.map(l => `
+      <div class="tc-log-item">
+        <span class="tc-log-type ${l.type}">${l.type}</span>
+        <span class="tc-log-desc">${l.desc}</span>
+        <span class="tc-log-amount">${fmt(l.amount)}</span>
+        <span class="tc-log-time">${l.time}</span>
+      </div>`).join("");
+  }
+
+  window.clearLog = () => { log = []; renderLog(); };
+
+  /* Auto-calc on load */
+  calcFlight(); calcHotel(); calcPackage();
+  </script>
+</body>
+</html>

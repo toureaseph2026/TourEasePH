@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>TourEase PH — Book Your Dream Philippine Escape</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/main.css"/>
+  <link rel="stylesheet" href="css/components.css"/>
+</head>
+<body>
+
+  <!-- ===== NAVBAR ===== -->
+  <nav class="navbar">
+    <a href="index.html" class="logo"><img src="logo.jpeg" alt="TourEase PH" class="logo-img"><span class="logo-text">TourEase <em>PH</em></span></a>
+    <ul class="nav-links">
+      <li><a href="packages.html">Packages</a></li>
+      <li><a href="hotels.html">Hotels</a></li>
+      <li><a href="activities.html">Activities</a></li>
+      <li><a href="airfare.html">Airfare</a></li>
+    </ul>
+    <a href="booking.html" class="btn btn-primary">Book Now</a>
+    <button class="nav-menu-btn" id="menuBtn" aria-label="Menu">
+      <span></span><span></span><span></span>
+    </button>
+  </nav>
+  <nav class="nav-mobile" id="navMobile">
+    <a href="packages.html">Packages</a>
+    <a href="hotels.html">Hotels</a>
+    <a href="activities.html">Activities</a>
+    <a href="airfare.html">Airfare Guide</a>
+    <a href="nightlife.html">Nightlife</a>
+    <a href="booking.html" class="btn btn-primary">Book Now</a>
+  </nav>
+
+  <!-- ===== HERO ===== -->
+  <section class="hero">
+    <div class="hero-bg"></div>
+    <div class="hero-content">
+      <div class="hero-logo-center">
+        <img src="logo.jpeg" alt="TourEase PH"/>
+      </div>
+      <span class="hero-badge">🇵🇭 #1 Philippines Tour Facilitator</span>
+      <h1>Your Dream Escape<br/><em>Starts Here</em></h1>
+      <p>Palawan · Boracay · Pangasinan — All-in packages starting at <strong>₱2,999</strong></p>
+      <div class="hero-cta">
+        <a href="packages.html" class="btn btn-primary btn-lg">Explore Packages</a>
+        <a href="booking.html" class="btn btn-outline btn-lg">Book Now</a>
+      </div>
+      <div class="hero-stats">
+        <div class="stat"><strong>500+</strong><span>Happy Travelers</span></div>
+        <div class="stat-divider"></div>
+        <div class="stat"><strong>3</strong><span>Destinations</span></div>
+        <div class="stat-divider"></div>
+        <div class="stat"><strong>₱2,999</strong><span>Starts At</span></div>
+      </div>
+    </div>
+    <div class="hero-scroll">↓ Scroll to explore</div>
+  </section>
+
+  <!-- ===== WHY TOUREASE ===== -->
+  <section class="section trust-strip">
+    <div class="trust-item">✅ <span>All-Inclusive Packages</span></div>
+    <div class="trust-item">🤝 <span>We Book For You</span></div>
+    <div class="trust-item">💳 <span>GCash & Bank Transfer</span></div>
+    <div class="trust-item">📞 <span>Direct Owner Support</span></div>
+  </section>
+
+  <!-- ===== FEATURED PACKAGES ===== -->
+  <section class="section" id="packages">
+    <div class="section-header">
+      <span class="section-tag">Hot Deals</span>
+      <h2>Featured Packages</h2>
+      <p>Handpicked tours for every budget — barkada, couple, or family</p>
+    </div>
+    <div class="package-grid" id="packageGrid">
+      <!-- Populated by app.js -->
+    </div>
+    <div class="section-footer">
+      <a href="packages.html" class="btn btn-outline">View All Packages →</a>
+    </div>
+  </section>
+
+  <!-- ===== DESTINATIONS ===== -->
+  <section class="section section-dark" id="destinations">
+    <div class="section-header">
+      <span class="section-tag">Where To Go</span>
+      <h2>Top Destinations</h2>
+    </div>
+    <div class="dest-grid">
+      <a href="packages.html?dest=palawan" class="dest-card dest-palawan">
+        <div class="dest-overlay">
+          <h3>Palawan</h3>
+          <p>El Nido · Coron · Puerto Princesa</p>
+        </div>
+      </a>
+      <a href="packages.html?dest=boracay" class="dest-card dest-boracay">
+        <div class="dest-overlay">
+          <h3>Boracay</h3>
+          <p>White Beach · Water Sports · Nightlife</p>
+        </div>
+      </a>
+      <a href="packages.html?dest=pangasinan" class="dest-card dest-pangasinan">
+        <div class="dest-overlay">
+          <h3>Pangasinan</h3>
+          <p>Hundred Islands · Bolinao · Patar Beach</p>
+        </div>
+      </a>
+    </div>
+  </section>
+
+  <!-- ===== REVIEWS ===== -->
+  <section class="section" id="reviews">
+    <div class="section-header">
+      <span class="section-tag">What Travelers Say</span>
+      <h2>Real Reviews ⭐</h2>
+    </div>
+    <div class="reviews-grid" id="reviewsGrid">
+      <!-- Populated by app.js -->
+    </div>
+  </section>
+
+  <!-- ===== FINAL CTA ===== -->
+  <section class="cta-banner">
+    <div class="cta-content">
+      <h2>Ready to Book Your Escape?</h2>
+      <p>Let us handle everything — hotels, flights, tours. You just enjoy.</p>
+      <a href="booking.html" class="btn btn-primary btn-lg">Book Now — It's Easy!</a>
+    </div>
+  </section>
+
+  <!-- ===== FOOTER ===== -->
+  <footer class="footer">
+    <div class="footer-brand">
+      <span class="logo"><img src="logo.jpeg" alt="TourEase PH" class="logo-img"><span class="logo-text">TourEase <em>PH</em></span></span>
+      <p>Your trusted Philippine travel facilitator</p>
+    </div>
+    <div class="footer-links">
+      <a href="packages.html">Packages</a>
+      <a href="hotels.html">Hotels</a>
+      <a href="activities.html">Island Hopping</a>
+      <a href="airfare.html">Airfare Guide</a>
+      <a href="nightlife.html">Nightlife</a>
+    </div>
+    <div class="footer-contact">
+      <a class="footer-contact-item" href="tel:+639563670965">
+        <span class="fci-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 13a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 3.6 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+        </span>
+        <span>0956-367-0965</span>
+      </a>
+      <a class="footer-contact-item" href="tel:+639491454491">
+        <span class="fci-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 13a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 3.6 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+        </span>
+        <span>0949-145-4491</span>
+      </a>
+      <a class="footer-contact-item" href="https://www.facebook.com/share/1HHsdyg5XU/" target="_blank" rel="noopener">
+        <span class="fci-icon fci-facebook">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>
+        </span>
+        <span>TourEase PH Facebook</span>
+      </a>
+      <a class="footer-contact-item" href="https://m.me/TourEasePH" target="_blank" rel="noopener">
+        <span class="fci-icon fci-gcash">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+        </span>
+        <span>GCash · BDO Transfer</span>
+      </a>
+    </div>
+    <div class="footer-bottom">
+      <div class="footer-bottom-inner">
+        <p>© 2025 TourEase PH · All rights reserved.</p>
+        <a href="https://www.facebook.com/share/1HHsdyg5XU/" target="_blank" class="fb-page-btn" rel="noopener">
+          <svg viewBox="0 0 24 24" fill="currentColor" width="16" height="16"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>
+          Follow on Facebook
+        </a>
+        <a href="login.html" style="color:inherit;opacity:0.4;font-size:0.78em;">Admin</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/animations.js"></script>
+</body>
+</html>
